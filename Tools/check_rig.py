@@ -18,7 +18,7 @@ skin=doc['skins'][0]
 assert len(names)==len(set(names))==len(skin['joints'])
 assert len(doc['animations'])==21
 parts=doc['meshes'][0]['primitives']
-assert len(parts)==33
+assert len(parts)==35
 total=np.zeros(len(names))
 for part in parts:
     a=part['attributes']

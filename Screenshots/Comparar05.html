@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Life Simulator · Comparación visual</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.55 system-ui;margin:auto;background:#101819;color:#eff6f4;padding:4vw;max-width:1700px}
+header,nav,.pair{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}header{justify-content:space-between}small,a{color:#80dacf;letter-spacing:.09em}h1{font-size:clamp(26px,4vw,54px);margin:0;font-weight:560;letter-spacing:-.04em}
+p{color:#b8c7c4}nav{margin:1.5rem 0;gap:.45rem}button{color:inherit;border:1px solid #546764;border-radius:2rem;background:none;font:inherit;padding:.5rem 1rem;cursor:pointer}button[aria-pressed=true]{background:#80dacf;color:#102527}
+figure{margin:0;flex:1;min-width:min(100%,400px)}img{width:100%;aspect-ratio:16/9;display:block;border-radius:.6rem}figcaption{margin-bottom:.5rem;font-size:1.15rem}video{width:100%;max-width:900px;border-radius:.6rem}hr{border:0;border-top:1px solid #324543;margin:2rem 0}
+figure a{display:block;overflow:hidden;border-radius:.6rem}
+figure img{transition:transform .2s;transform-origin:50% 53%}
+.pair.zoom img{transform:scale(2.2)}
+nav{gap:.36rem}button{font-size:14px}#detail{margin-bottom:1rem}h2{font-weight:500}
+</style>
+<header><div><small>LIFE SIMULATOR · LABORATORIO</small><h1>Ana · Propuesta de personaje</h1></div><a href="../Docs/Progress.md">Informe de pruebas</a></header>
+<p>Capturas del juego en Windows a 1920 × 1080. Se ajustó la altura de cámara a la nueva estatura. Selecciona una acción y pulsa una imagen para verla a tamaño completo.</p>
+<nav></nav><button id="detail" aria-pressed="false">Ampliar el centro</button><section class="pair"></section><p id="note"></p>
+<hr><h2>Vistas adicionales de la 0.5</h2>
+<section class="pair"><figure><figcaption>Maquillaje coral</figcaption><a href="0.5/68-Coral.png"><img alt="Retrato con maquillaje coral" src="0.5/68-Coral.png"></a></figure>
+<figure><figcaption>Conjunto diario de espalda</figcaption><a href="0.5/69-CuerpoPosterior.png"><img alt="Vista posterior" src="0.5/69-CuerpoPosterior.png"></a></figure></section>
+<hr><h2>Movimiento en la 0.5</h2>
+<video controls preload="metadata" poster="0.5/57-MelenaCarrera.png" src="0.5/Movimiento.mp4"></video>
+<p>Secuencia de pruebas a 24 fotogramas por segundo. Hay cortes entre ejercicios. La velocidad de codificación es independiente de la medición de rendimiento.</p>
+<script>
+const cases=[
+['Rostro','22-Rostro','Observa los bordes de las cejas, el iris y las comisuras.'],
+['Perfil','67-PerfilCercano'],['Tres cuartos','66-TresCuartos'],['Rostro con melena','49-Retrato'],['Diario','18-Diario'],['Deporte','19-Deporte'],['Espalda','05-Espalda'],['Manos','62-PrimeraSentada'],['Giro','58-MelenaGiro'],['Tumbada','64-Tumbada'],
+['Melena','50-Cabello','Compara la caída y las puntas sobre la espalda.'],
+['Escaleras','03-Escaleras'],['Carrera','10-Carrera'],['Sentada','15-Sentada'],['Trepa','46-Trepa','La cámara registra la fase de apoyo. Las fases de la acción son distintas.'],
+['Arrastre','07-Arrastre'],['Sombrero','25-Sombrero'],['Primera persona','01-PrimeraPersona']];
+for(const [label,file,note] of cases){
+ const button=document.createElement('button');button.textContent=label;
+ button.onclick=()=>{if(document.querySelector(".pair.zoom"))detail.click();
+ for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',String(b===button));
+ document.querySelector('.pair').innerHTML=['0.4','0.5'].map(v=>'<figure><figcaption>Versión '+v+'</figcaption><a href="'+v+'/'+file+'.png"><img alt="'+label+' '+v+'" src="'+v+'/'+file+'.png"></a></figure>').join('');
+ document.querySelector('#note').textContent=note||'Las fases de movimiento pueden variar ligeramente entre las dos ejecuciones.';
+ };document.querySelector('nav').append(button);
+}
+const detail=document.querySelector('#detail');
+detail.onclick=()=>{const zoom=document.querySelector('.pair').classList.toggle('zoom');detail.textContent=zoom?'Restaurar encuadre':'Ampliar el centro';detail.setAttribute('aria-pressed',String(zoom))};
+document.querySelector('nav button').click();detail.click()
+</script></html>

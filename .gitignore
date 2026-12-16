@@ -6,3 +6,4 @@ DerivedDataCache/
 *.sln
 Builds/
 Build/Windows/FileOpenOrder/
+__pycache__/

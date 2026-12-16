@@ -24,3 +24,11 @@
 - BS_Paso mezcla cinco secuencias. Se añadieron pasos laterales, retroceso y giros, cuatro montajes y consultas del antepié. Se limitó la entrada en posición tumbada junto a la silla y se revisaron el apoyo de manos y la altura del salto ante obstáculos.
 - Se amplió el circuito a 68 intervalos con acciones de primera persona, giros, encuadres adicionales, lecturas de memoria, distancia al suelo y tiempo entre fotogramas. Se añadió el visor Comparar.html.
 - Se investigó el error 4551 sin cambiar Windows. El primer empaquetado usaba una función de Blend Space exclusiva del editor. Se reemplazó por GetBlendSamples().Num() para Win64.
+
+## 0.5 · dirección artística
+- Rama codex/life-0.5 desde life-0.4. Se incorporó Docs/Design desde el ZIP de diseño respetando la documentación histórica.
+- La edad de diseño pasa de 20 a 18 años. Solo se trabaja en el personaje, sus controles e integración en el laboratorio.
+- Nueva malla de Blender Studio adaptada al esqueleto previo con manos de 0.4. Se sustituyeron las superficies de rostro y cuerpo, ojos, cejas y pestañas. Se adaptaron la ropa y cuatro peinados. Se añadieron cintas laterales y posteriores, tres paletas y lectura del maquillaje desde el perfil.
+- Se añadió C manteniendo Ctrl izquierdo. La rueda ajusta el brazo de cámara y permite inspeccionar el rostro en el vestuario. La cámara de primera persona se elevó según la nueva estatura. Se ajustó la altura de manos y pies en arrastre.
+- Tras la primera inspección se corrigieron zonas de cuero cabelludo visibles con coleta, mechones posteriores flotantes, dedos estirados y aberturas de muñeca. Se añadió la verificación de las dos texturas de maquillaje en la instancia del material y de la distancia real del brazo de cámara.
+- Validación de Windows y editor con 53 comprobaciones, 40 capturas, comparador, vídeo y medición de 71 segundos. Resultados en Progress.md.

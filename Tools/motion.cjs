@@ -36,8 +36,8 @@ for(const [name,src,drop,angles] of [
  ['Slow','walk',0,{}],
  ['Back','walk',0,{}],['SideL','walk',0,{}],['SideR','walk',0,{}],
  ['PivotL','walk',2,{}],['PivotR','walk',2,{}],
- ['Prone','idle',75,{Hips:90,Neck:-53,Head:-20,Arm:-145}],
- ['Crawl','walk',74,{Hips:90,Neck:-52,Head:-20,Arm:-135,Leg:6}]
+ ['Prone','idle',78,{Hips:90,Neck:-53,Head:-20,Arm:-145}],
+ ['Crawl','walk',77,{Hips:90,Neck:-52,Head:-20,Arm:-135,Leg:6}]
 ]){
  const a=x.animations.find(a=>a.name===src),channels=[],samplers=[]
  for(const c of a.channels){

@@ -48,7 +48,7 @@ ALifePlayer::ALifePlayer(){
 void ALifePlayer::BeginPlay(){
  Super::BeginPlay();
  if(FParse::Param(FCommandLine::Get(),TEXT("LifePerf")))Benchmark=0;
- if(Benchmark>=0||FParse::Param(FCommandLine::Get(),TEXT("LifeTest")))SaveSlot=TEXT("Prueba04");
+ if(Benchmark>=0||FParse::Param(FCommandLine::Get(),TEXT("LifeTest")))SaveSlot=TEXT("Prueba05");
  GConfig->GetArray(TEXT("Vestuario"),TEXT("Conjunto"),Styles,GGameIni);
  GConfig->GetArray(TEXT("Vestuario"),TEXT("Peinado"),Haircuts,GGameIni);
  if(Styles.Num()<4)Styles={TEXT("Diario"),TEXT("Deporte"),TEXT("Casa"),TEXT("Trabajo")};
@@ -71,14 +71,15 @@ void ALifePlayer::BeginPlay(){
  Profile->Shoes=FMath::Clamp(Profile->Shoes,0,Styles.Num()-1);
  Profile->Hair=FMath::Clamp(Profile->Hair,0,Haircuts.Num()-1);
  Profile->Tone=FMath::Clamp(Profile->Tone,0,3);
+ Profile->Makeup=FMath::Clamp(Profile->Makeup,0,2);
  Calidad(Profile->Quality);
- FString Base=TEXT("/Game/Eva04/Eva/SkeletalMeshes/Eva");
+ FString Base=TEXT("/Game/Eva05/Eva/SkeletalMeshes/Eva");
  GetMesh()->SetSkeletalMesh(LoadObject<USkeletalMesh>(nullptr,*(Base+TEXT(".Eva"))));
  for(FString N: TArray<FString>{"Idle","Walk","Run","Low","Duck","Seat","Leap","Prone","Crawl","Fall","Land","Vault","Kneel","Perch","Jog","Slow","Back","SideL","SideR","PivotL","PivotR"})
   Clips.Add(FName(*N),LoadObject<UAnimSequence>(nullptr,*(Base+N+TEXT(".Eva")+N)));
- Gait=LoadObject<UBlendSpace1D>(nullptr,TEXT("/Game/Eva04/BS_Paso.BS_Paso"));
+ Gait=LoadObject<UBlendSpace1D>(nullptr,TEXT("/Game/Eva05/BS_Paso.BS_Paso"));
  for(FString Action:TArray<FString>{"Kneel","Perch","Land","Vault"}){
-  auto Path=FString::Printf(TEXT("/Game/Eva04/AM_%s.AM_%s"),*Action,*Action);
+  auto Path=FString::Printf(TEXT("/Game/Eva05/AM_%s.AM_%s"),*Action,*Action);
   if(auto Montage=LoadObject<UAnimMontage>(nullptr,*Path))Interactions.Add(FName(*Action),Montage);
  }
  UE_LOG(LogTemp,Display,TEXT("INTERACTIONS montages=%d"),Interactions.Num());
@@ -86,7 +87,7 @@ void ALifePlayer::BeginPlay(){
  for(const auto& Pair:Clips)if(Pair.Value)++Loaded;
  UE_LOG(LogTemp,Display,TEXT("MOTION loaded=%d samples=%d quality=%d"),Loaded,Gait?Gait->GetBlendSamples().Num():0,Profile->Quality);
  ApplyLook();
- auto AnimClass=LoadClass<ULifeAnim>(nullptr,TEXT("/Game/Eva04/ABP_Eva.ABP_Eva_C"));
+ auto AnimClass=LoadClass<ULifeAnim>(nullptr,TEXT("/Game/Eva05/ABP_Eva.ABP_Eva_C"));
  GetMesh()->SetAnimInstanceClass(AnimClass?AnimClass:ULifeAnim::StaticClass());
  UE_LOG(LogTemp,Display,TEXT("RIG class=%s bones=%d lod=%d"),*GetNameSafe(AnimClass),GetMesh()->GetNumBones(),GetMesh()->GetNumLODs());
  UE_LOG(LogTemp,Display,TEXT("LAB mesh=%s bounds=%s clips=%d"),*GetNameSafe(GetMesh()->GetSkeletalMeshAsset()),*GetMesh()->Bounds.BoxExtent.ToString(),Clips.Num());
@@ -125,6 +126,9 @@ void ALifePlayer::SetupPlayerInputComponent(UInputComponent* Input){
  C->BindAction(Key(EKeys::V),T::Started,this,&ALifePlayer::Switch);
  C->BindAction(Key(EKeys::SpaceBar),T::Started,this,&ALifePlayer::Leap);
  C->BindAction(Key(EKeys::E),T::Started,this,&ALifePlayer::Use);
+ C->BindAction(Key(EKeys::MouseScrollUp),T::Started,this,&ALifePlayer::Zoom,-32.f);
+ C->BindAction(Key(EKeys::MouseScrollDown),T::Started,this,&ALifePlayer::Zoom,32.f);
+ C->BindAction(Key(EKeys::C),T::Started,this,&ALifePlayer::Change,EPosture::Low);
  C->BindAction(Key(EKeys::LeftControl),T::Started,this,&ALifePlayer::Change,EPosture::Low);
  C->BindAction(Key(EKeys::Z),T::Started,this,&ALifePlayer::Change,EPosture::Prone);
  C->BindAction(Key(EKeys::Escape),T::Started,this,&ALifePlayer::PauseGame);
@@ -139,6 +143,13 @@ void ALifePlayer::SetupPlayerInputComponent(UInputComponent* Input){
  if(auto Sub=ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PC->GetLocalPlayer()))Sub->AddMappingContext(Keys,0);
  PC->SetInputMode(FInputModeGameOnly());
  PC->SetControlRotation(FRotator(-12,0,0));
+}
+void ALifePlayer::Zoom(float Delta){
+ if(First)return;
+ if(Dressing){
+  Arm->TargetArmLength=FMath::Clamp(Arm->TargetArmLength+Delta,74.f,435.f);
+  Arm->SocketOffset.Y=-65.f*FMath::SmoothStep(115.f,290.f,Arm->TargetArmLength);
+ }else ZoomDistance=FMath::Clamp(ZoomDistance+Delta,115.f,495.f);
 }
 void ALifePlayer::Move(float Angle){
  if(Dressing)return;
@@ -275,10 +286,11 @@ void ALifePlayer::Tick(float Dt){
  }
  Rate=Clip=="Back"?Speed/115:Clip=="SideR"||Clip=="SideL"?Speed/102:Clip=="Run"?Speed/430:Clip=="Jog"?Speed/345:Clip=="Walk"?Speed/154:Clip=="Slow"?Speed/104:Clip=="Crawl"?Speed/75:Clip=="Duck"?Speed/122:1;
  Rate=FMath::Clamp(Rate,.32f,1.55f);
- float Height=Pose==EPosture::Prone?31:Pose==EPosture::Seat?123:Pose==EPosture::Low?129:160;
+ if(!Dressing&&!First)Arm->TargetArmLength=FMath::FInterpTo(Arm->TargetArmLength,ZoomDistance,Dt,10);
+ float Height=Pose==EPosture::Prone?31:Pose==EPosture::Seat?128:Pose==EPosture::Low?135:166;
  float Z=Height-GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight();
  Eyes->SetRelativeLocation(FMath::VInterpTo(Eyes->GetRelativeLocation(),FVector(Pose==EPosture::Seat?-34:Pose==EPosture::Prone?62:Pose==EPosture::Low?30:26,0,Z),Dt,14));
- Arm->SetRelativeLocation(FMath::VInterpTo(Arm->GetRelativeLocation(),FVector(0,0,Dressing?(Arm->TargetArmLength<120?62:4):(Pose==EPosture::Prone?42:Z-25)),Dt,10));
+ Arm->SetRelativeLocation(FMath::VInterpTo(Arm->GetRelativeLocation(),FVector(0,0,Dressing?(Arm->TargetArmLength<120?68:7):(Pose==EPosture::Prone?42:Z-25)),Dt,10));
  auto Lab=GetWorld()->GetAuthGameMode<ALabMode>();
  if(Lab)Prompt=Pose==EPosture::Seat?TEXT("E   Levantarse"):FVector::Dist2D(GetActorLocation(),Lab->Seat)<175?TEXT("E   Sentarse"):FVector::Dist2D(GetActorLocation(),Lab->Door->GetActorLocation())<175?TEXT("E   Abrir / cerrar"):TEXT("");
  if(FParse::Param(FCommandLine::Get(),TEXT("LifeTest")))Test(Dt);
@@ -363,7 +375,7 @@ void ALifePlayer::Test(float Dt){
  UE_LOG(LogTemp,Display,TEXT("LAB %d %s %s energy=%.1f first=%d head=%s foot=%s"),Step,*Clip.ToString(),*GetActorLocation().ToString(),Energy,First,*GetMesh()->GetSocketLocation("Head").ToString(),*GetMesh()->GetSocketLocation("LeftFoot").ToString());
 
  if(Step==0||Step==1)Press(EKeys::V);
- if(Step==5)Press(EKeys::LeftControl);
+ if(Step==5)Press(EKeys::C);
  if(Step==6||Step==7)Press(EKeys::Z);
  if(Step==9){TeleportTo(FVector(0,1030,96),FRotator::ZeroRotator);GetCharacterMovement()->StopMovementImmediately();}
  if(Step==10){TeleportTo(FVector(1410,0,96),FRotator::ZeroRotator);GetCharacterMovement()->StopMovementImmediately();}
@@ -408,11 +420,11 @@ void ALifePlayer::Test(float Dt){
  if(Step==55){
   Switch();TeleportTo(FVector(-580,930,96),FRotator::ZeroRotator);
   Controller->SetControlRotation(FRotator(-7,0,0));
-  Profile->Hair=3;ApplyLook();Arm->TargetArmLength=215;Arm->SocketOffset.Y=21;
+  Profile->Hair=3;ApplyLook();ZoomDistance=Arm->TargetArmLength=215;Arm->SocketOffset.Y=21;
  }
  if(Step==60){
   TeleportTo(FVector(128,305,96),FRotator::ZeroRotator);
-  Arm->TargetArmLength=310;Arm->SocketOffset.Y=42;Use();
+  ZoomDistance=Arm->TargetArmLength=310;Arm->SocketOffset.Y=42;Use();
  }
  if(Step==61){Switch();Controller->SetControlRotation(FRotator(-70,0,0));}
  if(Step==62){Switch();Use();Controller->SetControlRotation(FRotator(-8,145,0));}
@@ -420,11 +432,20 @@ void ALifePlayer::Test(float Dt){
   Change(EPosture::Prone);
   UE_LOG(LogTemp,Display,TEXT("LAB chairClearance=%d"),Pose==EPosture::Standing);
   TeleportTo(FVector(0,0,96),FRotator::ZeroRotator);Change(EPosture::Prone);
-  Arm->SocketOffset.Y=0;Arm->TargetArmLength=390;Controller->SetControlRotation(FRotator(-17,88,0));}
+  Arm->SocketOffset.Y=0;ZoomDistance=Arm->TargetArmLength=390;Controller->SetControlRotation(FRotator(-17,88,0));}
  if(Step==64){Change(EPosture::Standing);}
  if(Step==65){TeleportTo(FVector(0,0,96),FRotator::ZeroRotator);Dress();Arm->TargetArmLength=80;Arm->SocketOffset.Y=0;Controller->SetControlRotation(FRotator(-2,218,0));}
  if(Step==66){Controller->SetControlRotation(FRotator(-3,100,0));}
- if(Step==67){Dress();Profile->Hair=0;Save();
+ if(Step==67){Row=8;Select(1);Controller->SetControlRotation(FRotator(-2,180,0));}
+ if(Step==68){
+  auto Copy=Cast<ULifeProfile>(UGameplayStatics::LoadGameFromSlot(SaveSlot,0));
+  UE_LOG(LogTemp,Display,TEXT("COSMETIC saved=%d"),Copy&&Copy->Makeup==1&&Copy->Hair==3);
+  Select(1);Select(1);Row=4;Select(1);Arm->TargetArmLength=335;Controller->SetControlRotation(FRotator(-4,0,0));
+ }
+ if(Step==69){ZoomDistance=310;Dress();Press(EKeys::MouseScrollUp);}
+ if(Step==70){
+  UE_LOG(LogTemp,Display,TEXT("ZOOM distance=%.0f arm=%.0f"),ZoomDistance,Arm->TargetArmLength);
+  Zoom(32);Profile->Hair=0;Save();
   Times.Sort();
   if(Times.Num()){
    double Sum=0;for(double Ms:Times)Sum+=Ms;

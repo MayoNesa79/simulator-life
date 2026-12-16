@@ -94,9 +94,16 @@ def transform(v,w):
  return np.einsum('nij,nj->ni',(w@trans.reshape(len(names),16)).reshape(-1,4,4),np.c_[v,np.ones(len(v))])[:,:3]
 pos=transform(pos,np.eye(len(names)))
 floor=transform(p,weights)[:13380,1].min()-.12
-scale=.104
+scale=.108
 offset=np.array([0,floor,0])
-pos=(pos-offset)*scale
+def silhouette(v):
+ v=v.copy()
+ # Uniform limb length increase with a tapered waist, no runtime morph.
+ x,y,z=v.T
+ x*=1-.082*np.clip((5.45-y)*1.9,0,1)*np.clip((2.45-abs(x))*2,0,1)
+ z*=1-.064*np.clip((5.45-y)*1.9,0,1)*np.clip((2.45-abs(x))*2,0,1)
+ return v
+pos=(silhouette(pos)-offset)*scale
 def proxy(kind,n):
  folder=base/kind/n
  source=(folder/(n+'.mhclo')).read_text(encoding='utf8')
@@ -121,6 +128,8 @@ def proxy(kind,n):
    w[:]=0
    for side,mask in [('Left',v[:,0]>0),('Right',v[:,0]<=0)]:w[mask,names.index(side+'Eye')]=1
   if kind=='hair':
+   v[:,0]*=1.036
+   v[:,2]=(v[:,2]-.4)*1.024+.4
    if n=='long01':
     # Smooth taper across the shoulders instead of compressing all ends to one plane.
     depth=np.maximum(0,6.42-v[:,1])
@@ -216,20 +225,20 @@ def part(name,v,u,f,w,tex,alpha=False):
  if name.startswith('Skin') or name=='Lashes':
   # Upper eyelid and lashes rotate about the eye axis. Keep the corners fixed.
   x,y,z=v.T
-  fall=np.clip((.166-np.abs(np.abs(x)-.289))/.065,0,1)
-  influence=fall*np.clip((y-6.79)/.029,0,1)*np.clip((6.927-y)/.075,0,1)*(z>1.17)
+  fall=np.clip((.184-np.abs(np.abs(x)-.3))/.065,0,1)
+  influence=fall*np.clip((y-6.79)/.029,0,1)*np.clip((6.927-y)/.075,0,1)*(z>1.12)
   w=w.copy()
   w[:,names.index('Lids')]=influence*w[:,5]
   w[:,5]-=w[:,names.index('Lids')]
  if name=='Brows':
   v=v.copy()
-  v[:,2]+=.016
-  v[:,1]+=.022
+  v[:,2]+=.005
+  v[:,1]+=.005
  if name in ('Skin0','Brows'):
   w=w.copy()
   x,y,z=v.T
   for side,mask in [('Left',x>0),('Right',x<=0)]:
-   for bone,cx,cy,rx,ry in [('Brow',.31,7.01,.32,.095),('Smile',.24,6.285,.18,.135)]:
+   for bone,cx,cy,rx,ry in [('Brow',.31,7.01,.32,.095),('Smile',.21,6.18,.18,.135)]:
     strength=np.exp(-((abs(x)-cx)/rx)**2-((y-cy)/ry)**2)*np.clip((z-.88)*4,0,1)
     if name=='Brows':strength=np.full(len(v),.85 if bone=='Brow' else 0.)
     value=mask*strength*w[:,5]
@@ -238,7 +247,7 @@ def part(name,v,u,f,w,tex,alpha=False):
  vi,rev=np.unique(f.reshape(-1,2),axis=0,return_inverse=True)
  idx=vi[:,0];uvs=u[vi[:,1]].copy();uvs[:,1]=1-uvs[:,1]
  w=np.maximum(w,0);w/=np.maximum(.00001,w.sum(1)[:,None])
- pts=(transform(v,w)-offset)*scale
+ pts=(silhouette(transform(v,w))-offset)*scale
  faces=f[:,:,0]
  a,b,c=pts[faces].transpose(1,0,2)
  normals=np.zeros_like(pts)
@@ -263,7 +272,7 @@ for i,n in enumerate(['female_casualsuit01','female_sportsuit01','female_casuals
  top=np.isin(g[f[:,0,0]],[k for size,low,high,k in parts if high>3])
  for label,sel in [('Top',top),('Legs',~top)]:part(label+str(i),v,u,f[sel],w,texture(base/'clothes'/n))
  masks.append(h)
-for kind,items,label in [('hair',['ponytail01','bob01','braid01','long01'],'Hair'),('clothes',['shoes01','shoes02','shoes03','shoes04'],'Shoe'),('clothes',['fedora01'],'Hat'),('eyes',['high-poly'],'Eyes'),('eyebrows',['eyebrow010'],'Brows'),('eyelashes',['eyelashes02'],'Lashes')]:
+for kind,items,label in [('hair',['ponytail01','bob01','braid01','long01'],'Hair'),('clothes',['shoes01','shoes02','shoes03','shoes04'],'Shoe'),('clothes',['fedora01'],'Hat')]:
  for i,n in enumerate(items):
   v,u,f,w,h=proxy(kind,n)
   tex=base/'eyes/materials/brown_eye.png' if kind=='eyes' else texture(base/kind/n)
@@ -276,8 +285,11 @@ for i,h in enumerate(masks):
  mask+=np.isin(ids,list(h)).all(1).astype(int)*(1<<i)
 mask[y< -7.3]=15
 mask[(mask!=15)&(y<.5)]+=16
-for k in np.unique(mask):
- if k!=15:part('Skin'+str(k),p,uv,faces[mask==k],weights,texture(base/'skins/young_caucasian_female2'))
+from fit05 import fit,features
+features(part,names,Path)
+nv,nu,nf,nw,zone=fit(p,faces,weights,mask)
+for k in np.unique(zone):
+ if k!=15:part('Skin'+str(k),nv,nu,nf[zone==k],nw,Path('Saved/SkinPalette0.png'))
 v,u,f,w,h=proxy('clothes','male_casualsuit05')
 g,parts=groups(v,f)
 part('Jacket',v,u,f[g[f[:,0,0]]!=parts[1][3]],w,texture(base/'clothes/male_casualsuit05'))

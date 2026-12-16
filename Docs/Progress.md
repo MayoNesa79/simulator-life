@@ -1,3 +1,47 @@
+# Life Simulator 0.5 · Propuesta visual para revisión
+
+[Proyecto](../LifeSimulator.uproject) · [Comparador 0.4 y 0.5](../Screenshots/Comparar05.html) · [Capturas](../Screenshots/0.5) · [Movimiento](../Screenshots/0.5/Movimiento.mp4) · [Procedencia y alternativas](Assets.md) · [Diseño](Design/ArtDirection.md)
+
+## Qué cambió
+
+Se propone a Ana con 18 años fijos, iris verde avellana, pelo castaño y una silueta más alta y estilizada. La parte superior de la cabeza se sitúa a 173,5 cm y la coleta alcanza los 176 cm en la pose de referencia del GLB. Son coordenadas del modelo, no una medida descalza. El vestuario no modifica proporciones. La identidad definitiva depende de la revisión del propietario.
+
+El cuerpo y la cabeza son una adaptación de la malla femenina realista de Blender Studio con geometría, rasgos y mapas propios. La base estilizada de Blender se descartó por su proporción de cabeza. El resultado es híbrido. Las manos desde las muñecas, los cuatro conjuntos, el calzado, los accesorios, la base de los peinados, el esqueleto y la biblioteca de movimientos conservan componentes de 0.4. No se reemplazó todo MakeHuman. Se usó la forma anterior como referencia de ajuste al guardarropa. No se añadieron escenarios definitivos, narrativa ni sistemas futuros.
+
+## Inspección artística
+
+En frontal cambian mandíbula, labios, puente nasal, cejas e iris. Se redujo la textura de piel respecto a 0.4 para favorecer el acabado estilizado. Se conservan iluminación, óptica y secuencia de prueba con compensación de altura. El comparador abre ampliado en ambos lados, permite recuperar el encuadre y enlaza los originales. En movimiento las fases no coinciden exactamente.
+
+La primera prueba de la base nueva reveló cuero cabelludo visible debajo de la coleta, láminas suspendidas al mirar de perfil y dedos deformados por la transferencia de pesos. Se ajustó la parte posterior del cráneo y se acortaron las láminas. Se recuperaron las manos articuladas anteriores y se amplió la zona de unión después de detectar dos aberturas en primera persona. Las tomas posteriores de las muñecas se revisaron de nuevo.
+
+Persisten mechones de espesor y color desiguales, poca separación del volumen principal de la melena, una línea de pelo dura, pestañas y expresiones limitadas y posibles cruces de prendas. La cara tiene albedo sintético y reflejos pintados en los ojos. No es una cabeza escaneada ni un sistema de actuación facial. En muñecas hay solape de superficies, sin costura soldada. El reductor de LOD señaló un 14,27 % de aristas compartidas por más de dos triángulos en la malla combinada. No se ha revisado toda combinación de prenda, accesorio y nivel de detalle. Persisten las limitaciones de apoyo en trepa y de suela de 0.4. El perfeccionamiento de animaciones se deja para una fase posterior.
+
+## Verificación y límites
+
+La rama codex/life-0.5 parte de life-0.4 en 212e44f. No se modificaron los ejecutables anteriores ni el ZIP personal de capturas. Las pruebas usan Prueba05. Se comprueban los estados mediante acciones inyectadas y llamadas de prueba, sin cubrir manualmente todo el teclado, F2 y la pausa. Perfil conserva los campos anteriores y añade maquillaje con valor 0 si falta. No se migró ni sobrescribió ninguna partida personal.
+
+UE 5.8.4, Windows 11, Ryzen 7 260, Radeon 780M integrada y RTX 5050 Laptop dedicada. 32 GB de RAM, 31,26 GiB utilizables. NVIDIA informa 8151 MiB de VRAM y controlador 617.42. La unidad C tenía aproximadamente 30 GiB libres al inicio frente al presupuesto de 200 GB. El compilador MSVC 14.51 instalado es posterior a la recomendación del motor. El primer empaquetado terminó, pero la política de integridad de Windows rechazó el inicio del binario con evento 3077. No se cambiaron políticas ni certificados.
+
+
+Tras corregir las muñecas, los materiales y el zoom, se recompiló LifeSimulatorEditor Win64 Development y se volvió a empaquetar. El [ejecutable](../Builds/0.5/Windows/LifeSimulator.exe) arrancó y completó las pruebas. Tools/Verify.ps1 dio 53 de 53 tanto en el editor con -game -LifeTest como en Windows con capturas y en el circuito sin capturas. Registros locales en Saved/graphics05.log, Windows05.log y Circuito05.log. El editor en español cargó Entry en 11,87 s y volvió a registrar 14 errores Condition failed de LogAutomationTest al arrancar, pendientes de diagnóstico. No aparecieron en el circuito empaquetado. El laboratorio se genera al pulsar Jugar.
+
+## Rendimiento del laboratorio
+
+Windows Development, Direct3D 11 con renderizado fuera de pantalla, 1920 × 1080, calidad 2 y límite de 60 FPS. Intervalos entre actualizaciones del juego, sin medir la presentación física en pantalla ni aislar la sincronización vertical. El límite impide estimar la capacidad máxima y no se extrapola a escenarios futuros.
+
+| Versión | Segundos | FPS medios | FPS mínimos | P99 en ms | RAM media / pico en MiB |
+|---|---:|---:|---:|---:|---:|
+| 0.4 | 68 | 59,992 | 55,631 | 17,307 | 519,98 / 535,6 |
+| 0.5 | 71 | 59,996 | 55,262 | 17,126 | 512,51 / 525,8 |
+
+En 4252 intervalos, mediana de 16,665 ms, P95 de 16,957 ms y máximo de 18,095 ms. NVIDIA registró 586 MiB de VRAM total en uso durante las 14 muestras con el juego activo, cada cinco segundos aproximadamente. La primera muestra de 4 MiB es previa al circuito. No se atribuye el total al proceso. [Memoria de GPU](GPU05.csv) · [Circuito](Circuito05.csv) · [Tiempos](Tiempos05.txt) · [Apoyo](Apoyo05.csv) · [Contactos](Contactos05.csv).
+
+La pasada independiente que escribió 40 PNG de 1080p bajó a 40,468 FPS de media. Se revisaron vistas reales del personaje y se verificaron los enlaces de los 18 pares. El vídeo de 17,5 s reúne 420 fotogramas del juego a 1280 × 720, 24 FPS, con cortes y sin sonido. Se comprobó la decodificación y se inspeccionaron fotogramas. No sirve para medir fluidez en tiempo real.
+
+La etiqueta local life-0.5 identifica la propuesta revisable. Mantener los recursos privados hasta verificar o sustituir los movimientos derivados de Xbot antes de distribuir. Véase [Assets](Assets.md).
+
+---
+
 # Life Simulator 0.4 · 16 de diciembre de 2026
 
 [Ejecutable Windows](../Builds/0.4/Windows/LifeSimulator.exe) · [Comparador visual](../Screenshots/Comparar.html) · [Vídeo](../Screenshots/0.4/Movimiento.mp4) · [Recursos y alternativas](Assets.md) · [Arquitectura](TDD.md)
@@ -117,3 +161,6 @@ Faltan UMG, Data Assets de configuración, contenido Blueprint propio, menú de 
 
 ## Última validación
 BuildCookRun terminó correctamente. Tools/Verify.ps1 superó las 13 comprobaciones en Saved/graphics.log y Saved/WindowsTest.log. En el ejecutable Win64 la resistencia cayó a 89 y volvió a 100. El proceso finalizó normalmente. El editor cargó Entry en 16,57 segundos. Su arranque produjo 14 mensajes LogAutomationTest con el texto Condition failed sin identificar la condición. Quedan por investigar. No aparecieron en la validación del ejecutable.
+
+## 0.5 · evaluación de bases
+Se comprobó life-0.4 en 212e44f y se incorporaron los seis documentos de diseño entregados por el propietario. Se conserva el archivo de capturas 0.4.zip del usuario fuera del índice. Equipo detectado con UE 5.8.4, Windows 11, Ryzen 7 260 con Radeon 780M, 32 GB de RAM y RTX 5050 Laptop con 8151 MiB reportados por nvidia-smi. Al inicio la unidad C tenía unos 30 GiB libres. No se presupone que los 200 GB de presupuesto estén disponibles ahora.

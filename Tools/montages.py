@@ -1,7 +1,7 @@
 import unreal as u
 asset=u.EditorAssetLibrary
 tools=u.AssetToolsHelpers.get_asset_tools()
-root='/Game/Eva04'
+root='/Game/Eva05'
 for key in ['Kneel','Perch','Vault','Land']:
     name='AM_'+key
     if asset.does_asset_exist(root+'/'+name):continue

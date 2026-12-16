@@ -72,14 +72,15 @@ void ALifeHUD::DrawHUD(){
   const auto& Hair=P->Haircuts;
   TArray<FString> Colors={TEXT("Castaño"),TEXT("Negro"),TEXT("Cobrizo"),TEXT("Rubio")};
   TArray<FString> Rows={TEXT("Conjunto    ")+(Data->Top==Data->Bottom&&Data->Top==Data->Shoes?Names[Data->Top]:FString(TEXT("Mixto"))),TEXT("Superior    ")+Names[Data->Top],TEXT("Inferior    ")+Names[Data->Bottom],TEXT("Calzado    ")+Names[Data->Shoes],TEXT("Cabello    ")+Hair[Data->Hair],Data->Hat?TEXT("Accesorio    Sombrero"):TEXT("Accesorio    Ninguno"),Data->Jacket?TEXT("Chaqueta    Sí"):TEXT("Chaqueta    No"),TEXT("Tono    ")+Colors[Data->Tone]};
-  DrawRect(FLinearColor(.01f,.025f,.04f,.92f),28,125,265,363);
+  Rows.Add(FString(TEXT("Maquillaje    "))+(Data->Makeup==1?TEXT("Coral"):Data->Makeup==2?TEXT("Ciruela"):TEXT("Natural")));
+  DrawRect(FLinearColor(.01f,.025f,.04f,.92f),28,125,265,395);
   DrawText(TEXT("VESTUARIO"),FLinearColor::White,45,140,nullptr,1.5f);
   for(int32 i=0;i<Rows.Num();++i){
    if(i==P->Row)DrawRect(FLinearColor(.02f,.33f,.32f),34,172+i*31,253,29);
    DrawText(Rows[i],FLinearColor::White,46,176+i*31,nullptr,1.2f);
   }
-  DrawText(TEXT("Flechas   Elegir     F2   Nombre"),FLinearColor::White,45,437);
-  DrawText(TEXT("Tab   Volver al juego"),FLinearColor::White,45,461);
+  DrawText(TEXT("Flechas   Elegir     F2   Nombre"),FLinearColor::White,45,462);
+  DrawText(TEXT("Tab   Volver al juego"),FLinearColor::White,45,486);
   return;
  }
  DrawText(P->Prompt,FLinearColor::White,40,130,nullptr,1.5f);

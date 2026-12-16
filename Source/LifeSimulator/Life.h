@@ -21,6 +21,7 @@ public:
  UPROPERTY(SaveGame) bool Hat=false;
  UPROPERTY(SaveGame) bool Jacket=false;
  UPROPERTY(SaveGame) int32 Tone=0;
+ UPROPERTY(SaveGame) int32 Makeup=0;
 };
 UCLASS()
 class ULifeAnim : public UAnimInstance {
@@ -72,6 +73,8 @@ public:
  float Rate=1;
  bool First=false,Fast=false,Slow=false,Tired=false,Jog=false;
  FString Prompt;
+ float ZoomDistance=310;
+ void Zoom(float Delta);
  void Move(float Angle);
  void LookX(const FInputActionValue&);
  void LookY(const FInputActionValue&);

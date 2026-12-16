@@ -15,25 +15,42 @@ void ALifePlayer::ApplyLook(){
   FString S=Slots[i].ToString();
   bool Show=true;
   if(S.StartsWith("Skin")||S=="Eyes"){
-   const TCHAR* Path=S=="Eyes"?TEXT("/Game/Eva04/M_Iris.M_Iris"):TEXT("/Game/Eva04/M_Piel.M_Piel");
-   if(auto Material=LoadObject<UMaterialInterface>(nullptr,Path))Body->SetMaterial(i,Material);
+   const TCHAR* Path=S=="Eyes"?TEXT("/Game/Eva05/M_Iris.M_Iris"):TEXT("/Game/Eva05/M_Piel.M_Piel");
+   if(auto Material=LoadObject<UMaterialInterface>(nullptr,Path)){
+    Body->SetMaterial(i,Material);
+    if(S=="Skin0"&&Profile->Makeup){
+     const FString Palette=FString::Printf(TEXT("/Game/Eva05/SkinPalette%d.SkinPalette%d"),Profile->Makeup,Profile->Makeup);
+     if(auto Map=LoadObject<UTexture2D>(nullptr,*Palette))
+      if(auto D=Body->CreateDynamicMaterialInstance(i,Material)){
+       D->SetTextureParameterValue("Piel",Map);
+       if(FParse::Param(FCommandLine::Get(),TEXT("LifeTest"))){
+        UTexture* Bound=nullptr;
+        D->GetTextureParameterValue(FMaterialParameterInfo(TEXT("Piel")),Bound);
+        UE_LOG(LogTemp,Display,TEXT("PALETTE index=%d bound=%d"),Profile->Makeup,Bound==Map);
+       }
+      }
+    }
+   }
   }
   if(S=="Brows"||S=="Lashes"){
-   if(auto Mat=LoadObject<UMaterialInterface>(nullptr,*FString::Printf(TEXT("/Game/Eva04/M_%s.M_%s"),*S,*S)))Body->SetMaterial(i,Mat);
+   if(auto Mat=LoadObject<UMaterialInterface>(nullptr,*FString::Printf(TEXT("/Game/Eva05/M_%s.M_%s"),*S,*S)))Body->SetMaterial(i,Mat);
   }
   if(S.StartsWith("Jacket"))Show=Profile->Jacket;
   if(S.StartsWith("Top"))Show=!Profile->Jacket&&S==FString::Printf(TEXT("Top%d"),Profile->Top);
   if(S.StartsWith("Legs"))Show=S==FString::Printf(TEXT("Legs%d"),Profile->Bottom);
   if(S.StartsWith("Shoe"))Show=S==FString::Printf(TEXT("Shoe%d"),Profile->Shoes);
   if(S.StartsWith("Hair"))Show=S==FString::Printf(TEXT("Hair%d"),Profile->Hair);
-  if(S.StartsWith("Hair")&&Show){
-   auto Master=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Eva04/M_Pelo.M_Pelo"));
+  const bool Locks=S=="Fringe"||S=="Cascade";
+  if(S=="Fringe")Show=Profile->Hair!=1&&!Profile->Hat;
+  if(S=="Cascade")Show=Profile->Hair==3;
+  if((S.StartsWith("Hair")||Locks)&&Show){
+   auto Master=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Eva05/M_Pelo.M_Pelo"));
    if(Master){
     auto Dyn=Body->CreateDynamicMaterialInstance(i,Master);
     if(Dyn){
      const FLinearColor Colors[]={FLinearColor::White,FLinearColor(.18f,.16f,.16f),FLinearColor(1.7f,.58f,.37f),FLinearColor(2.7f,2.1f,1.3f)};
      Dyn->SetVectorParameterValue("Tono",Colors[FMath::Clamp(Profile->Tone,0,3)]);
-     Dyn->SetTextureParameterValue("Mapa",LoadObject<UTexture2D>(nullptr,*FString::Printf(TEXT("/Game/Eva04/Eva/Textures/%sMap.%sMap"),*S,*S)));
+     Dyn->SetTextureParameterValue("Mapa",LoadObject<UTexture2D>(nullptr,*FString::Printf(TEXT("/Game/Eva05/Eva/Textures/%sMap.%sMap"),*(Locks?FString("Fringe"):S),*(Locks?FString("Fringe"):S))));
     }
    }
   }
@@ -57,14 +74,14 @@ void ALifePlayer::Dress(){
   Arm->TargetArmLength=328;Arm->SocketOffset.Y=-65;
  }else{
   Dressing=false;Controller->SetControlRotation(OldView);
-  Arm->TargetArmLength=310;Arm->SocketOffset.Y=42;
+  Arm->TargetArmLength=ZoomDistance;Arm->SocketOffset.Y=42;
   if(RestoreView)Switch();
   Save();
  }
 }
 void ALifePlayer::Select(int32 D){
  if(!Dressing)return;
- if(FMath::Abs(D)==10){Row=(Row+D/10+8)%8;return;}
+ if(FMath::Abs(D)==10){Row=(Row+D/10+9)%9;return;}
  auto Next=[D](int32 N,int32 Count){return (N+D+Count)%Count;};
  switch(Row){
  case 0:Profile->Jacket=false;Profile->Top=Profile->Bottom=Profile->Shoes=Next(Profile->Top,Styles.Num());break;
@@ -73,6 +90,7 @@ void ALifePlayer::Select(int32 D){
  case 3:Profile->Shoes=Next(Profile->Shoes,Styles.Num());break;
  case 4:Profile->Hair=Next(Profile->Hair,Haircuts.Num());break;
  case 6:Profile->Jacket=!Profile->Jacket;break;
+ case 8:Profile->Makeup=Next(Profile->Makeup,3);break;
  case 7:Profile->Tone=Next(Profile->Tone,4);break;
  case 5:Profile->Hat=!Profile->Hat;break;
  }

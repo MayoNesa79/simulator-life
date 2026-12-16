@@ -1,5 +1,5 @@
 import unreal as u
-root='/Game/Eva04'
+root='/Game/Eva05'
 asset=u.EditorAssetLibrary
 tools=u.AssetToolsHelpers.get_asset_tools()
 edit=u.MaterialEditingLibrary
@@ -14,7 +14,8 @@ def surface(name,texture,rough,spec,skin=False):
         n=node(u.MaterialExpressionConstant,-230,y)
         n.set_editor_property('r',value)
         edit.connect_material_property(n,'',prop)
-    tex=node(u.MaterialExpressionTextureSample,-790,0)
+    tex=node(u.MaterialExpressionTextureSampleParameter2D,-790,0)
+    tex.set_editor_property('parameter_name','Piel')
     tex.set_editor_property('texture',asset.load_asset(root+'/Eva/Textures/'+texture))
     edit.connect_material_property(tex,'RGB',mp.MP_BASE_COLOR)
     number(rough,mp.MP_ROUGHNESS,220)
