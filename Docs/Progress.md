@@ -1,3 +1,29 @@
+# Life Simulator 0.2 · 16 de diciembre de 2026
+
+La rama de trabajo conserva el módulo y el laboratorio de 0.1. Al comenzar se verificó el código contra 6017399 y se creó la etiqueta life-0.1. No había Blueprints propios en Content. La malla anterior, sus materiales y nueve secuencias permanecen en el árbol de origen. El juego nuevo utiliza Eva. Ejecutables separados en Builds/Windows y Builds/0.2/Windows.
+
+## Revisión y validación
+
+- UE 5.8.4, changelist 58902052. Compilación LifeSimulatorEditor Win64 Development y empaquetado BuildCookRun satisfactorios. El compilador sigue siendo posterior al recomendado por Epic. Se desactivó Zen Store para el empaquetado local después de un reintento de conexión al servicio local.
+- Al iniciar el editor 0.1 se produjeron 14 mensajes LogAutomationTest con Condition failed. La misma instalación sobre TP_BlankBP, sin cargar el módulo LifeSimulator, reprodujo los 14 junto a las mismas entradas de UnifiedErrorTest. Se clasifican como mensajes reproducibles del entorno de editor. No se identificó la aserción interna exacta. También reaparecieron al abrir 0.2. Comparar Saved/EditorAbierto.log, Saved/MotorBase.log y Saved/Editor02.log. Ninguna de las dos pruebas finales del ejecutable registró esos errores.
+- El primer ciclo de compilación detectó un nombre de variable en conflicto y un enlace incorrecto del evento de Slate. Tras corregirlos se ejecutó -game -LifeTest en el editor y en Windows. La primera prueba empaquetada fue reducida a 888 por 500. La carrera terminaba en el aire al salir de una plataforma. Se aisló la carrera en suelo plano y se forzó 1080p.
+- La compilación final pasó 22 de 22 verificaciones en Saved/WindowsTest.log con capturas y 22 de 22 en Saved/Circuito.log sin ellas. Incluyen carga de malla, desplazamientos, salto, resistencia, silla, cambios de vista, posturas, selección de cuatro conjuntos, relectura de la partida de prueba y cancelación del acercamiento. Los controles se ejercitaron mediante acciones inyectadas y llamadas directas. No equivalen a una prueba manual de todos los botones.
+- Se inspeccionaron imágenes reales. Screenshots contiene 22 PNG comprobados a 1920 por 1080. Se ajustaron la altura de cámara en arrastre, la luz sobre el rostro, el ángulo de piernas al sentarse y el encaje del sombrero. El material de pelo se guardó con soporte para mallas esqueléticas. En rampa se registró una normal vertical de 0,970 y diferentes desplazamientos para ambos pies. Se comprobó el descenso de escaleras y la marcha en terreno irregular. Esto no mide por sí solo cada contacto de la suela.
+
+## Rendimiento
+
+RTX 5050 Laptop, D3D11, renderizado fuera de pantalla, 1920 por 1080, calidad 2 y límite de 60. Se usaron recuentos de fotogramas y tiempo de reloj en 43 intervalos de aproximadamente un segundo. En Docs/Circuito.csv el promedio es 58,42 FPS, con intervalos de 46,46 a 61,12. Se observó una caída en la parte final. Con capturas periódicas, Docs/FPS.csv registra 48,68 de media. El límite no garantiza 60 FPS continuos.
+
+Docs/Comparativa.csv contiene ocho mediciones con cámara frontal fija, sin límite ni capturas, con un segundo de calentamiento y tres de muestreo por variante. El caso completo dio 191,53 FPS en reposo. El material simple llegó a 234,23 y ocultar la malla a 215,16. Las diferencias pequeñas al quitar pelo, IK o sombras están dentro de la variabilidad de una sola pasada. No son tiempos aislados de GPU ni la velocidad esperada al jugar.
+
+## Limitaciones
+
+El nivel de detalle es el de un personaje de juego con texturas convencionales. Faltan piel con dispersión subsuperficial calibrada, ojos más detallados, animación individual de los dedos y LOD específicos. El pelo usa un resorte sobre un hueso, sin colisión por mechón. El parpadeo es procedimental. Puede haber intersecciones en flequillo, sombrero, faldas y poses extremas. La chaqueta incluye una camisa propia. El catálogo depende de secciones preimportadas.
+
+Se conservan nueve secuencias adaptadas con mezcla nativa y correcciones de postura. Faltan clips específicos para trepar con apoyo de manos, giros plantados, transición completa al suelo y silla, arranque, frenado y caída. No hay Animation Blueprint, Blend Space ni Montage propio. La aproximación directa a la silla puede cancelarse, pero no rodea obstáculos. Aún puede haber deslizamiento de pies, sobre todo en desniveles y marcha lateral en primera persona. El campo F2, el ratón y el guardado a través de un reinicio manual completo siguen sin validación interactiva. No se construyeron los escenarios definitivos.
+
+---
+# Histórico 0.1
 # Estado del prototipo
 Windows 11 Home 10.0.26300, Ryzen 7 260 de 8 núcleos, Radeon 780M y RTX 5050 Laptop, RAM utilizable 31,26 GiB y 48,47 GiB libres antes de comenzar. UE 5.8.4, VS Community 18 con MSVC 14.51, SDK 10.0.26100, Node 20, Git y Git LFS. Unreal recomienda MSVC 14.50. Se compiló con la versión instalada.
 

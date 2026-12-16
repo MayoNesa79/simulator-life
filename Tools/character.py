@@ -1,0 +1,188 @@
+import json,numpy as np,struct,re
+from pathlib import Path
+from scipy.spatial.transform import Rotation as Rot
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
+base=Path('Saved/Sources')
+d=base/'makehuman-master/makehuman/data'
+r=json.load(open(d/'rigs/default.mhskel'))
+def obj(f,body=False):
+ v=[];uv=[];faces=[];use=True
+ for l in open(f,encoding='utf8'):
+  s=l.split()
+  if not s:continue
+  if s[0]=='v':v.append(s[1:4])
+  if s[0]=='vt':uv.append(s[1:3])
+  if s[0]=='g' and body:use=s[1]=='body'
+  if s[0]=='f' and use:
+   t=[[int(a)-1 for a in k.split('/')[:2]] for k in s[1:]]
+   for i in range(2,len(t)):faces.append([t[0],t[i-1],t[i]])
+ return np.array(v,float),np.array(uv,float),np.array(faces)
+p,uv,faces=obj(d/'3dobjs/base.obj',True)
+a=np.loadtxt(d/'targets/macrodetails/caucasian-female-young.target')
+p[a[:,0].astype(int)]+=a[:,1:]
+def joint(n):return p[r['joints'][n+'____head']].mean(0)
+def groups(v,f):
+ i=f[:,:,0]
+ g=connected_components(coo_matrix((np.ones(len(i)*3),(i.ravel(),np.roll(i,1,1).ravel())),shape=(len(v),len(v))),directed=False)[1]
+ return g,sorted([(sum(g==k),round(min(v[g==k,1]),2),round(max(v[g==k,1]),2),k) for k in np.unique(g)],reverse=True)
+bones={'Hips':('root',None),'Spine':('spine04','Hips'),'Spine1':('spine03','Spine'),'Spine2':('spine02','Spine1'),'Neck':('neck01','Spine2'),'Head':('head','Neck')}
+for side,id in [('Left','.L'),('Right','.R')]:
+ for n,b,t in [('Shoulder','clavicle','Spine2'),('Arm','upperarm01','Shoulder'),('ForeArm','lowerarm01','Arm'),('Hand','wrist','ForeArm'),('UpLeg','upperleg01','Hips'),('Leg','lowerleg01','UpLeg'),('Foot','foot','Leg'),('ToeBase','toe2-1','Foot')]:
+  bones[side+n]=(b+id,t if t in bones else side+t)
+bones['Pony']=('head','Head')
+bones['Lids']=('head','Head')
+names=list(bones)
+pos=np.array([joint(b) for b,t in bones.values()])
+pos[0]=(joint('upperleg01.L')+joint('upperleg01.R'))/2
+pos[names.index('Pony')]+=[0,1,-1]
+pos[-1]=[0,6.795,1.115]
+weights=np.zeros((len(p),len(names)))
+for b,w in json.load(open(d/'rigs/default_weights.mhw'))['weights'].items():
+ side='Left' if b.endswith('.L') else 'Right'
+ dest='Head'
+ for prefix,part in [('upperarm','Arm'),('lowerarm','ForeArm'),('finger','Hand'),('metacarpal','Hand'),('wrist','Hand'),('clavicle','Shoulder'),('shoulder','Shoulder'),('upperleg','UpLeg'),('lowerleg','Leg'),('foot','Foot'),('toe','ToeBase')]:
+  if b.startswith(prefix):dest=side+part;break
+ else:
+  if b.startswith(('pelvis','root','spine05')):dest='Hips'
+  if b.startswith('neck'):dest='Neck'
+  if b.startswith(('spine01','spine02','breast')):dest='Spine2'
+  if b=='spine03':dest='Spine1'
+  if b=='spine04':dest='Spine'
+ inds,values=np.array(w).T
+ weights[inds.astype(int),names.index(dest)]+=values
+weights[weights.sum(1)<.001,0]=1
+weights/=weights.sum(1)[:,None]
+# Transform the A-pose into the motion library's reference pose, preserving joint lengths.
+trans=np.tile(np.eye(4),(len(names),1,1))
+for side,sign in [('Left',1),('Right',-1)]:
+ for child,parent,target in [('ForeArm','Arm',[sign,0,0]),('Hand','ForeArm',[sign,0,0]),('Leg','UpLeg',[0,-1,.045]),('Foot','Leg',[0,-1,-.045])]:
+  i=names.index(side+parent);j=names.index(side+child)
+  vec=pos[j]-pos[i]
+  rot=Rot.align_vectors(target,vec)[0].as_matrix()
+  anchor=trans[names.index(bones[side+parent][1])]@np.r_[pos[i],1]
+  trans[i,:3,:3]=rot;trans[i,:3,3]=anchor[:3]-rot@pos[i]
+  trans[j]=trans[i]
+ trans[names.index(side+'ToeBase')]=trans[names.index(side+'Foot')]
+def transform(v,w):
+ return np.einsum('nij,nj->ni',(w@trans.reshape(len(names),16)).reshape(-1,4,4),np.c_[v,np.ones(len(v))])[:,:3]
+pos=transform(pos,np.eye(len(names)))
+floor=transform(p,weights)[:13380,1].min()-.12
+scale=.104
+offset=np.array([0,floor,0])
+pos=(pos-offset)*scale
+def proxy(kind,n):
+ folder=base/kind/n
+ source=(folder/(n+'.mhclo')).read_text(encoding='utf8')
+ v,u,f=obj(next(folder.glob('*.obj')))
+ factor=np.ones(3)
+ for ax,i,j,b in re.findall(r'([xyz])_scale (\d+) (\d+) ([\d.]+)',source):
+  k='xyz'.index(ax);factor[k]=abs(p[int(i),k]-p[int(j),k])/float(b)
+ rows=[l for l in source.split('verts 0')[1].strip().splitlines() if re.match(r'^\s*\d',l)][:len(v)]
+ rows=np.array([line.split() for line in rows],float)
+ if rows.shape[1]==1:v=p[rows[:,0].astype(int)];w=weights[rows[:,0].astype(int)]
+ else:
+  idx=rows[:,:3].astype(int);blend=rows[:,3:6]
+  v=np.einsum('ni,nij->nj',blend,p[idx])+rows[:,6:9]*factor
+  w=np.einsum('ni,nij->nj',blend,weights[idx])
+ if kind in ('eyes','eyebrows','eyelashes','hair') or 'fedora' in n:
+  w[:]=0;w[:,5]=1
+  if kind=='hair':
+   w[:,names.index('Pony')]=np.clip((6.9-v[:,1])*1.25,0,1)*np.clip((.2-v[:,2])*2,0,1)
+   w[:,5]-=w[:,names.index('Pony')]
+ hidden=set()
+ if 'delete_verts' in source:
+  for lo,hi in re.findall(r'(\d+)(?:\s*-\s*(\d+))?',source.split('delete_verts')[1]):hidden.update(range(int(lo),int(hi or lo)+1))
+ return v,u,f,w,hidden
+doc=dict(asset={'version':'2.0'},nodes=[],bufferViews=[],accessors=[],images=[],textures=[],materials=[],scenes=[{'nodes':[0,len(names)]}],scene=0)
+blob=bytearray()
+def view(b):
+ i=len(doc['bufferViews'])
+ doc['bufferViews'].append(dict(buffer=0,byteOffset=len(blob),byteLength=len(b)))
+ blob.extend(b);blob.extend(bytes(-len(blob)%4))
+ return i
+def acc(a,t='f',mat=False):
+ a=np.array(a,dtype=t)
+ size=1 if a.ndim==1 else a.shape[1]
+ k=dict(bufferView=view(a.tobytes()),componentType={'f':5126,'H':5123,'I':5125}[t],count=len(a),type={1:'SCALAR',2:'VEC2',3:'VEC3',4:'VEC4',16:'MAT4'}[size])
+ if size==3:k.update(min=a.min(0).tolist(),max=a.max(0).tolist())
+ doc['accessors'].append(k)
+ return len(doc['accessors'])-1
+for i,n in enumerate(names):
+ parent=bones[n][1];v=pos[i].copy()
+ if parent:v-=pos[names.index(parent)]
+ node=dict(name=n,translation=v.tolist())
+ kids=[names.index(k) for k in names if bones[k][1]==n]
+ if kids:node['children']=kids
+ doc['nodes'].append(node)
+doc['nodes'].append(dict(name='Eva',mesh=0,skin=0))
+m=np.tile(np.eye(4),(len(names),1,1));m[:,3,:3]=-pos
+doc['skins']=[dict(joints=list(range(len(names))),inverseBindMatrices=acc(m.reshape(-1,16)),skeleton=0)]
+prims=[]
+cache={}
+def part(name,v,u,f,w,tex,alpha=False):
+ if not len(f):return
+ if name=='Hat':
+  v=v.copy()
+  v[:,1]+=.26
+  v[:,0]*=1.08
+  v[:,2]=(v[:,2]-.45)*1.08+.41
+ if name.startswith('Skin') or name=='Lashes':
+  # Upper eyelid and lashes rotate about the eye axis. Keep the corners fixed.
+  x,y,z=v.T
+  fall=np.clip((.166-np.abs(np.abs(x)-.289))/.065,0,1)
+  influence=fall*np.clip((y-6.79)/.029,0,1)*np.clip((6.927-y)/.075,0,1)*(z>1.17)
+  w=w.copy()
+  w[:,-1]=influence*w[:,5]
+  w[:,5]-=w[:,-1]
+ vi,rev=np.unique(f.reshape(-1,2),axis=0,return_inverse=True)
+ idx=vi[:,0];uvs=u[vi[:,1]].copy();uvs[:,1]=1-uvs[:,1]
+ w=np.maximum(w,0);w/=np.maximum(.00001,w.sum(1)[:,None])
+ pts=(transform(v,w)-offset)*scale
+ faces=f[:,:,0]
+ a,b,c=pts[faces].transpose(1,0,2)
+ normals=np.zeros_like(pts)
+ for k in range(3):np.add.at(normals,faces[:,k],np.cross(b-a,c-a))
+ normals/=np.maximum(1e-9,np.linalg.norm(normals,axis=1)[:,None])
+ if name.startswith(('Top','Legs','Jacket')):pts+=normals*(.009 if name=='Jacket' else .004)
+ joints=np.argsort(-w[idx],axis=1)[:,:4]
+ values=np.take_along_axis(w[idx],joints,axis=1);values/=np.maximum(1e-8,values.sum(1)[:,None])
+ attr=dict(POSITION=acc(pts[idx]),NORMAL=acc(normals[idx]),TEXCOORD_0=acc(uvs),JOINTS_0=acc(joints,'H'),WEIGHTS_0=acc(values))
+ index=len(prims)
+ prims.append(dict(attributes=attr,indices=acc(rev.ravel(),'I'),material=index))
+ if tex not in cache:cache[tex]=view(tex.read_bytes())
+ doc['images'].append(dict(name=name+'Map',bufferView=cache[tex],mimeType='image/png'))
+ doc['textures'].append(dict(source=index))
+ doc['materials'].append(dict(name=name,doubleSided=alpha,alphaMode='MASK' if alpha else 'OPAQUE',alphaCutoff=.34,pbrMetallicRoughness=dict(baseColorTexture=dict(index=index),metallicFactor=0,roughnessFactor=.32 if name=='Eyes' else .78)))
+def texture(folder):
+ return next(folder.glob('*diffuse.png'),None) or next(folder.glob('*.png'))
+masks=[]
+for i,n in enumerate(['female_casualsuit01','female_sportsuit01','female_casualsuit02','female_elegantsuit01']):
+ v,u,f,w,h=proxy('clothes',n)
+ g,parts=groups(v,f)
+ top=np.isin(g[f[:,0,0]],[k for size,low,high,k in parts if high>3])
+ for label,sel in [('Top',top),('Legs',~top)]:part(label+str(i),v,u,f[sel],w,texture(base/'clothes'/n))
+ masks.append(h)
+for kind,items,label in [('hair',['ponytail01','bob01','braid01'],'Hair'),('clothes',['shoes01','shoes02','shoes03','shoes04'],'Shoe'),('clothes',['fedora01'],'Hat'),('eyes',['low-poly'],'Eyes'),('eyebrows',['eyebrow008'],'Brows'),('eyelashes',['eyelashes01'],'Lashes')]:
+ for i,n in enumerate(items):
+  v,u,f,w,h=proxy(kind,n)
+  tex=base/'eyes/materials/brown_eye.png' if kind=='eyes' else texture(base/kind/n)
+  part(label+(str(i) if len(items)>1 else ''),v,u,f,w,tex,kind in ['hair','eyebrows','eyelashes'])
+# Omit permanently covered areas. Group the remaining skin by garment coverage.
+ids=faces[:,:,0]
+y=p[ids,1].mean(1)
+mask=np.zeros(len(y),int)
+for i,h in enumerate(masks):
+ mask+=np.isin(ids,list(h)).all(1).astype(int)*(1<<i)
+mask[y< -7.3]=15
+mask[(mask!=15)&(y<.5)]+=16
+for k in np.unique(mask):
+ if k!=15:part('Skin'+str(k),p,uv,faces[mask==k],weights,texture(base/'skins/young_caucasian_female'))
+v,u,f,w,h=proxy('clothes','male_casualsuit05')
+g,parts=groups(v,f)
+part('Jacket',v,u,f[g[f[:,0,0]]!=parts[1][3]],w,texture(base/'clothes/male_casualsuit05'))
+doc['meshes']=[dict(name='Eva',primitives=prims)]
+doc['buffers']=[dict(byteLength=len(blob))]
+s=json.dumps(doc).encode();s+=b' '*(-len(s)%4)
+(base/'Eva.glb').write_bytes(struct.pack('<4s4I',b'glTF',2,28+len(s)+len(blob),len(s),0x4e4f534a)+s+struct.pack('<II',len(blob),0x004e4942)+blob)
+print([m['name'] for m in doc['materials']])

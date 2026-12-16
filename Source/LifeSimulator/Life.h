@@ -14,6 +14,13 @@ class ULifeProfile : public USaveGame {
 public:
  UPROPERTY(SaveGame) FString Name=TEXT("Ana");
  UPROPERTY(SaveGame) int32 Quality=2;
+ UPROPERTY(SaveGame) int32 Top=0;
+ UPROPERTY(SaveGame) int32 Bottom=0;
+ UPROPERTY(SaveGame) int32 Shoes=0;
+ UPROPERTY(SaveGame) int32 Hair=0;
+ UPROPERTY(SaveGame) bool Hat=false;
+ UPROPERTY(SaveGame) bool Jacket=false;
+ UPROPERTY(SaveGame) int32 Tone=0;
 };
 UCLASS()
 class ULifeAnim : public UAnimInstance {
@@ -68,4 +75,20 @@ public:
  void PauseGame();
  void Save();
  void Test(float);
+ int32 Benchmark=-1;
+ void Measure();
+ bool Dressing=false,RestoreView=false;
+ int32 Row=0;
+ FRotator OldView;
+ void Dress();
+ void Select(int32 Delta);
+ void ApplyLook();
+ void EditName();
+ float SeatBlend=0;
+ UPROPERTY() TObjectPtr<class UPointLightComponent> Fill;
+ TArray<FString> Styles,Haircuts;
+ FString SaveSlot=TEXT("Perfil");
+ FVector Approach=FVector::ZeroVector;
+ bool Aligning=false;
+ float AlignTime=0;
 };
