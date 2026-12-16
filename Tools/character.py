@@ -21,6 +21,12 @@ def obj(f,body=False):
 p,uv,faces=obj(d/'3dobjs/base.obj',True)
 a=np.loadtxt(d/'targets/macrodetails/caucasian-female-young.target')
 p[a[:,0].astype(int)]+=a[:,1:]
+# Subtle resting expression. Targets are applied before fitting brows and lashes.
+for target,amount in [('mouth/mouth-angles-up',.38),('expression/units/caucasian/mouth-corner-puller',.16),
+ ('chin/chin-width-decr',.18),('chin/chin-height-decr',.11),('eyebrows/eyebrows-trans-up',.15),
+ ('cheek/l-cheek-volume-incr',.17),('cheek/r-cheek-volume-incr',.17)]:
+ a=np.loadtxt(d/f'targets/{target}.target')
+ p[a[:,0].astype(int)]+=a[:,1:]*amount
 def joint(n):return p[r['joints'][n+'____head']].mean(0)
 def groups(v,f):
  i=f[:,:,0]
@@ -32,11 +38,23 @@ for side,id in [('Left','.L'),('Right','.R')]:
   bones[side+n]=(b+id,t if t in bones else side+t)
 bones['Pony']=('head','Head')
 bones['Lids']=('head','Head')
+bones['Locks']=('head','Pony')
+bones['Ends']=('head','Locks')
+for side,suffix in [('Left','.L'),('Right','.R')]:
+ bones[side+'Eye']=('eye'+suffix,'Head')
+ for digit in range(1,6):
+  prev=side+'Hand'
+  for segment in range(1,4):
+   key=side+'Digit'+str(digit)+str(segment)
+   bones[key]=(f'finger{digit}-{segment}'+suffix,prev)
+   prev=key
 names=list(bones)
 pos=np.array([joint(b) for b,t in bones.values()])
 pos[0]=(joint('upperleg01.L')+joint('upperleg01.R'))/2
 pos[names.index('Pony')]+=[0,1,-1]
-pos[-1]=[0,6.795,1.115]
+pos[names.index('Lids')]=[0,6.795,1.115]
+pos[names.index('Locks')]=[0,6.26,-.59]
+pos[names.index('Ends')]=[0,5.42,-.66]
 weights=np.zeros((len(p),len(names)))
 for b,w in json.load(open(d/'rigs/default_weights.mhw'))['weights'].items():
  side='Left' if b.endswith('.L') else 'Right'
@@ -49,6 +67,7 @@ for b,w in json.load(open(d/'rigs/default_weights.mhw'))['weights'].items():
   if b.startswith(('spine01','spine02','breast')):dest='Spine2'
   if b=='spine03':dest='Spine1'
   if b=='spine04':dest='Spine'
+ if b.startswith('finger'):dest=side+'Digit'+b[6]+b[8]
  inds,values=np.array(w).T
  weights[inds.astype(int),names.index(dest)]+=values
 weights[weights.sum(1)<.001,0]=1
@@ -64,6 +83,8 @@ for side,sign in [('Left',1),('Right',-1)]:
   trans[i,:3,:3]=rot;trans[i,:3,3]=anchor[:3]-rot@pos[i]
   trans[j]=trans[i]
  trans[names.index(side+'ToeBase')]=trans[names.index(side+'Foot')]
+ for n in names:
+  if n.startswith(side+'Digit'):trans[names.index(n)]=trans[names.index(side+'Hand')]
 def transform(v,w):
  return np.einsum('nij,nj->ni',(w@trans.reshape(len(names),16)).reshape(-1,4,4),np.c_[v,np.ones(len(v))])[:,:3]
 pos=transform(pos,np.eye(len(names)))
@@ -87,9 +108,25 @@ def proxy(kind,n):
   w=np.einsum('ni,nij->nj',blend,weights[idx])
  if kind in ('eyes','eyebrows','eyelashes','hair') or 'fedora' in n:
   w[:]=0;w[:,5]=1
+  if kind=='eyes':
+   g,_=groups(v,f)
+   f=f[np.isin(g[f[:,0,0]],[1,3])] # opaque iris layer, not the transparent shell
+   w[:]=0
+   for side,mask in [('Left',v[:,0]>0),('Right',v[:,0]<=0)]:w[mask,names.index(side+'Eye')]=1
   if kind=='hair':
-   w[:,names.index('Pony')]=np.clip((6.9-v[:,1])*1.25,0,1)*np.clip((.2-v[:,2])*2,0,1)
-   w[:,5]-=w[:,names.index('Pony')]
+   if n=='long01':
+    v[:,1]+=np.maximum(0,5.85-v[:,1])*.65
+    v[:,2]-=np.clip((5.85-v[:,1])*.45,0,.48)
+   if n=='bob01':
+    # Lift the front fringe out of the eye line.
+    v[:,1]+=np.clip((v[:,2]-.81)*3,0,1)*np.clip((7.34-v[:,1])*.74,0,.48)
+   length=np.clip(7.12-v[:,1],0,3)
+   back=np.clip((.43-v[:,2])*1.9,0,1)
+   if n=='bob01':back*=.35
+   for index,bone in enumerate(('Pony','Locks','Ends')):
+    value=np.clip((length-index*.84)/.84,0,1)*back
+    w[:,names.index(bone)]=value
+    w[:,names.index(('Head','Pony','Locks')[index])]-=value
  hidden=set()
  if 'delete_verts' in source:
   for lo,hi in re.findall(r'(\d+)(?:\s*-\s*(\d+))?',source.split('delete_verts')[1]):hidden.update(range(int(lo),int(hi or lo)+1))
@@ -120,8 +157,39 @@ m=np.tile(np.eye(4),(len(names),1,1));m[:,3,:3]=-pos
 doc['skins']=[dict(joints=list(range(len(names))),inverseBindMatrices=acc(m.reshape(-1,16)),skeleton=0)]
 prims=[]
 cache={}
+def refine(v,u,f,w):
+ # Split triangles at the face, keep the neck boundary fixed and smooth new vertices.
+ near=np.min(v[f[:,:,0],1],axis=1)>5.72
+ tri=f[near]
+ mid=[]
+ for axis,array in enumerate((v,u)):
+  idx=tri[:,:,axis]
+  edges=np.stack((idx,np.roll(idx,-1,1)),axis=-1)
+  unique,rev,count=np.unique(np.sort(edges.reshape(-1,2)),axis=0,return_inverse=True,return_counts=True)
+  mid.append(len(array)+rev.reshape(-1,3))
+  if axis==0:
+   w=np.vstack((w,w[unique].mean(1)))
+   boundary=np.unique(unique[count==1])
+   v=np.vstack((v,v[unique].mean(1)))
+  else:u=np.vstack((u,u[unique].mean(1)))
+ m=np.stack(mid,-1)
+ subdiv=[m]
+ for i in range(3):subdiv.append(np.stack((tri[:,i],m[:,i],m[:,(i+2)%3]),1))
+ refined=np.vstack(subdiv)
+ idx=refined[:,:,0]
+ graph=coo_matrix((np.ones(idx.size),(idx.ravel(),np.roll(idx,1,1).ravel())),shape=(len(v),len(v))).tocsr()
+ avg=(graph@v)/np.maximum(1,graph.sum(axis=1).A)
+ fac=np.clip((v[:,1]-5.95)*3,0,.44)
+ fac[boundary]=0
+ fac[graph.getnnz(axis=1)==0]=0
+ # Do not move the eyelid or lip seams away from the underlying surface.
+ fac[(v[:,2]>1.16)&(v[:,1]<6.98)]*=.22
+ v+=(avg-v)*fac[:,None]
+ return v,u,np.vstack([f[~near],refined]),w
+
 def part(name,v,u,f,w,tex,alpha=False):
  if not len(f):return
+ if name=='Skin0':v,u,f,w=refine(v,u,f,w)
  if name=='Hat':
   v=v.copy()
   v[:,1]+=.26
@@ -133,8 +201,8 @@ def part(name,v,u,f,w,tex,alpha=False):
   fall=np.clip((.166-np.abs(np.abs(x)-.289))/.065,0,1)
   influence=fall*np.clip((y-6.79)/.029,0,1)*np.clip((6.927-y)/.075,0,1)*(z>1.17)
   w=w.copy()
-  w[:,-1]=influence*w[:,5]
-  w[:,5]-=w[:,-1]
+  w[:,names.index('Lids')]=influence*w[:,5]
+  w[:,5]-=w[:,names.index('Lids')]
  vi,rev=np.unique(f.reshape(-1,2),axis=0,return_inverse=True)
  idx=vi[:,0];uvs=u[vi[:,1]].copy();uvs[:,1]=1-uvs[:,1]
  w=np.maximum(w,0);w/=np.maximum(.00001,w.sum(1)[:,None])
@@ -163,10 +231,10 @@ for i,n in enumerate(['female_casualsuit01','female_sportsuit01','female_casuals
  top=np.isin(g[f[:,0,0]],[k for size,low,high,k in parts if high>3])
  for label,sel in [('Top',top),('Legs',~top)]:part(label+str(i),v,u,f[sel],w,texture(base/'clothes'/n))
  masks.append(h)
-for kind,items,label in [('hair',['ponytail01','bob01','braid01'],'Hair'),('clothes',['shoes01','shoes02','shoes03','shoes04'],'Shoe'),('clothes',['fedora01'],'Hat'),('eyes',['low-poly'],'Eyes'),('eyebrows',['eyebrow008'],'Brows'),('eyelashes',['eyelashes01'],'Lashes')]:
+for kind,items,label in [('hair',['ponytail01','bob01','braid01','long01'],'Hair'),('clothes',['shoes01','shoes02','shoes03','shoes04'],'Shoe'),('clothes',['fedora01'],'Hat'),('eyes',['high-poly'],'Eyes'),('eyebrows',['eyebrow010'],'Brows'),('eyelashes',['eyelashes01'],'Lashes')]:
  for i,n in enumerate(items):
   v,u,f,w,h=proxy(kind,n)
-  tex=base/'eyes/materials/brown_eye.png' if kind=='eyes' else texture(base/kind/n)
+  tex=base/'eyes/materials/brownlight_eye.png' if kind=='eyes' else texture(base/kind/n)
   part(label+(str(i) if len(items)>1 else ''),v,u,f,w,tex,kind in ['hair','eyebrows','eyelashes'])
 # Omit permanently covered areas. Group the remaining skin by garment coverage.
 ids=faces[:,:,0]
@@ -177,7 +245,7 @@ for i,h in enumerate(masks):
 mask[y< -7.3]=15
 mask[(mask!=15)&(y<.5)]+=16
 for k in np.unique(mask):
- if k!=15:part('Skin'+str(k),p,uv,faces[mask==k],weights,texture(base/'skins/young_caucasian_female'))
+ if k!=15:part('Skin'+str(k),p,uv,faces[mask==k],weights,texture(base/'skins/young_caucasian_female2'))
 v,u,f,w,h=proxy('clothes','male_casualsuit05')
 g,parts=groups(v,f)
 part('Jacket',v,u,f[g[f[:,0,0]]!=parts[1][3]],w,texture(base/'clothes/male_casualsuit05'))

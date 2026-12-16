@@ -16,3 +16,8 @@ Wardrobe.cpp controla las secciones TopN, LegsN, ShoeN, HairN, Jacket y Hat. El 
 FLifeProxy ejecuta dos consultas verticales de suelo en PreUpdate. La evaluación trabaja con las muestras filtradas, ajusta altura de cadera, resuelve rodilla y tobillo con AnimationCore y orienta los pies con la normal. No estira la pierna. Durante salto, asiento y arrastre la influencia disminuye. Hay una oscilación amortiguada para la cadena capilar, variaciones de cuello y torso, flexión al aterrizar y cierre breve del párpado. El rig no incluye simulación de mechones ni dedos independientes. La física del cuerpo sigue delegada a CharacterMovement y Chaos.
 
 El acercamiento a la silla usa posición objetivo, tolerancia de 5 cm y dos segundos de tiempo máximo. Se puede interrumpir. El desplazamiento de la malla se interpola al sentarse o levantarse. La puerta sigue funcionando como en 0.1.
+
+## Actualización 0.3
+ABP_Eva hereda de ULifeAnim y delega la evaluación en FLifeProxy. El esqueleto de Eva03 tiene 58 huesos, con tres articulaciones por dedo, dos ojos orientables y una cadena capilar amortiguada. La flexión de los dedos depende de la acción. El anclaje temporal de los pies se calcula en coordenadas de mundo y limita la corrección al alcance de la pierna. Durante Vault se aproxima la muñeca al punto de apoyo durante una ventana de la animación. La colisión del personaje sigue determinada por la cápsula.
+
+Las 16 secuencias comparten esqueleto y la locomoción conserva la fase durante las mezclas. El vestuario actualiza la visibilidad de las 33 secciones en los dos niveles de detalle. El índice 3 del cabello corresponde a Largo. Los tres índices anteriores y la estructura de Perfil se conservan.

@@ -1,5 +1,5 @@
-# Life Simulator 0.2 · Windows
-Abrir [el ejecutable](Builds/0.2/Windows/LifeSimulator.exe). Mantener las carpetas Engine y LifeSimulator junto al archivo. Para editar, abrir LifeSimulator.uproject en UE 5.8.4 y pulsar Jugar. El mapa Entry aparece vacío hasta iniciar la partida. Jugar.cmd sigue disponible para el modo juego del editor.
+# Life Simulator 0.3 · Windows
+Abrir [el ejecutable](Builds/0.3/Windows/LifeSimulator.exe). Mantener las carpetas Engine y LifeSimulator junto al archivo. Para editar, abrir LifeSimulator.uproject en UE 5.8.4 y pulsar Jugar. El mapa Entry aparece vacío hasta iniciar la partida. Jugar.cmd sigue disponible para el modo juego del editor.
 
 ## Personalización
 Pulsa Tab de pie. Usa las flechas verticales para elegir una categoría y las horizontales para cambiar la selección. El ratón permite girar la cámara. F2 abre el campo de nombre y Enter confirma. Tab o Esc cierran el vestuario. La chaqueta incluye una camisa y oculta temporalmente la prenda superior. El perfil se guarda localmente en Perfil.sav. El editor y cada carpeta del juego tienen partidas independientes.
@@ -23,6 +23,6 @@ Pulsa Tab de pie. Usa las flechas verticales para elegir una categoría y las ho
 M se reserva para el teléfono. F8 abre la consola de desarrollo. Se conservan Nombre Lucía y Calidad 2, con calidad de 0 a 3.
 
 ## Validación
--LifeTest -LifeShots ejecuta el circuito en unos 43 segundos, en la ranura separada Prueba02. -LifePerf mide variantes sin capturas. Tools/Verify.ps1 comprueba el registro y Tools/Report.ps1 reúne las imágenes de la versión empaquetada. Consultar Docs/Progress.md para las limitaciones.
+-LifeTest -LifeShots ejecuta el circuito en unos 52 segundos, en la ranura separada Prueba03. -LifePerf mide variantes sin capturas. Tools/Verify.ps1 comprueba el registro y Tools/Report.ps1 reúne las imágenes de la versión empaquetada. Consultar Docs/Progress.md para las limitaciones.
 
-La versión anterior permanece en Builds/Windows/LifeSimulator.exe y en la etiqueta local life-0.1 de Git. No hay que restaurar el código para jugar a 0.1.
+La 0.2 sigue en Builds/0.2/Windows/LifeSimulator.exe y en la etiqueta local life-0.2. La 0.1 permanece en Builds/Windows/LifeSimulator.exe y en la etiqueta local life-0.1 de Git. No hay que restaurar el código para jugar a 0.1.

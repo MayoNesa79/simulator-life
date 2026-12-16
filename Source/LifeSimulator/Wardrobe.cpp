@@ -14,19 +14,23 @@ void ALifePlayer::ApplyLook(){
  for(int32 i=0;i<Slots.Num();++i){
   FString S=Slots[i].ToString();
   bool Show=true;
+  if(S.StartsWith("Skin")||S=="Eyes"){
+   const TCHAR* Path=S=="Eyes"?TEXT("/Game/Eva03/M_Iris.M_Iris"):TEXT("/Game/Eva03/M_Piel.M_Piel");
+   if(auto Material=LoadObject<UMaterialInterface>(nullptr,Path))Body->SetMaterial(i,Material);
+  }
   if(S.StartsWith("Jacket"))Show=Profile->Jacket;
   if(S.StartsWith("Top"))Show=!Profile->Jacket&&S==FString::Printf(TEXT("Top%d"),Profile->Top);
   if(S.StartsWith("Legs"))Show=S==FString::Printf(TEXT("Legs%d"),Profile->Bottom);
   if(S.StartsWith("Shoe"))Show=S==FString::Printf(TEXT("Shoe%d"),Profile->Shoes);
   if(S.StartsWith("Hair"))Show=S==FString::Printf(TEXT("Hair%d"),Profile->Hair);
   if(S.StartsWith("Hair")&&Show){
-   auto Master=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Eva/M_Pelo.M_Pelo"));
+   auto Master=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Eva03/M_Pelo.M_Pelo"));
    if(Master){
     auto Dyn=Body->CreateDynamicMaterialInstance(i,Master);
     if(Dyn){
      const FLinearColor Colors[]={FLinearColor::White,FLinearColor(.18f,.16f,.16f),FLinearColor(1.7f,.58f,.37f),FLinearColor(2.7f,2.1f,1.3f)};
      Dyn->SetVectorParameterValue("Tono",Colors[FMath::Clamp(Profile->Tone,0,3)]);
-     Dyn->SetTextureParameterValue("Mapa",LoadObject<UTexture2D>(nullptr,*FString::Printf(TEXT("/Game/Eva/Eva/Textures/%sMap.%sMap"),*S,*S)));
+     Dyn->SetTextureParameterValue("Mapa",LoadObject<UTexture2D>(nullptr,*FString::Printf(TEXT("/Game/Eva03/Eva/Textures/%sMap.%sMap"),*S,*S)));
     }
    }
   }
@@ -35,13 +39,13 @@ void ALifePlayer::ApplyLook(){
    int32 Mask=FCString::Atoi(*S.Mid(4));
    Show=!(Mask & (1<<(Mask>=16?Profile->Bottom:(Profile->Jacket?3:Profile->Top))));
   }
-  Body->ShowMaterialSection(i,i,Show,0);
+  for(int32 L=0;L<Body->GetNumLODs();++L)Body->ShowMaterialSection(i,i,Show,L);
   UE_LOG(LogTemp,Verbose,TEXT("Look %s %d"),*S,Show);
  }
  UE_LOG(LogTemp,Display,TEXT("WARDROBE slots=%d first=%s"),Slots.Num(),Slots.IsEmpty()?TEXT("-"):*Slots[0].ToString());
 }
 void ALifePlayer::Dress(){
- if(!Profile||Pose!=EPosture::Standing)return;
+ if(!Profile||Pose!=EPosture::Standing||VaultTime>0||Transition>0)return;
  if(!Dressing){
   Aligning=false;OldView=GetControlRotation();RestoreView=First;
   if(First)Switch();

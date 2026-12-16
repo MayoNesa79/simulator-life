@@ -1,3 +1,33 @@
+# Life Simulator 0.3 · 16 de diciembre de 2026
+
+[Ejecutable Windows](../Builds/0.3/Windows/LifeSimulator.exe) · [Capturas](../Screenshots/0.3) · [Recursos](Assets.md)
+
+Se conservan el laboratorio, las entradas y el formato de Perfil.sav. Cada carpeta de Windows usa su propio directorio de guardado. El circuito escribe en Prueba03. La versión 0.2 se mantiene en Builds/0.2 y en la etiqueta life-0.2.
+
+## Protagonista
+
+- Se suavizó la malla del rostro y se ajustaron mejillas, mentón, comisuras y cejas. La piel usa dispersión subsuperficial y el iris tiene material propio. Los ojos cambian ligeramente de dirección.
+- Se incorporó la media melena al vestuario. Tres tramos articulados responden al movimiento. El conjunto tiene 58 huesos y 33 secciones. Los diez dedos flexionan sus articulaciones según la acción.
+- ABP_Eva utiliza mezcla nativa con 16 secuencias. Se añadieron paso lento, trote, caída, aterrizaje, transición de asiento, apoyo de rodillas y paso de obstáculos. Se revisaron la altura de las manos en arrastre, el anclaje de los pies y el alcance de los brazos.
+
+## Comprobaciones
+
+UE 5.8.4 compiló LifeSimulatorEditor Win64 Development y BuildCookRun terminó correctamente. Windows rechazó una DLL anterior con el código 4551. La compilación posterior cargó sin modificar la política ni instalar certificados. Los registros locales son Saved/build03.log, Saved/pack03.log, Saved/graphics03.log, Saved/Windows03.log y Saved/Circuito03.log.
+
+El circuito -game -LifeTest superó las 30 comprobaciones en el editor y en ambas pasadas empaquetadas. Se verificaron las dimensiones de 28 PNG y se revisaron, entre otras, las vistas del rostro, perfil de la melena, silla, primera persona y arrastre. Las pruebas usan entradas inyectadas y acciones directas. La activación de Vault no mide el contacto de cada mano.
+
+Con Direct3D 11 fuera de pantalla a 1920 por 1080 en RTX 5050 Laptop y límite de 60, los 52 intervalos sin capturas dieron 60,02 FPS de media y un rango de 59,97 a 61,09 por intervalo. Con capturas se obtuvieron 51,39 FPS. Consultar [Circuito03.csv](Circuito03.csv) y [FPS03.csv](FPS03.csv). Es una medida del laboratorio con muestreo de un segundo, sin garantía de mínimos por fotograma.
+
+El editor cargó Entry en 10,99 segundos. Volvieron a aparecer 14 mensajes Condition failed de LogAutomationTest en Saved/Editor03.log, también reproducidos en la plantilla vacía durante 0.2. No aparecieron en las pasadas del juego.
+
+## Pendiente antes de los escenarios
+
+En primer plano quedan cejas y pestañas dentadas, una línea frontal marcada y puntas rígidas en la melena. Faltan expresiones faciales completas, calibración de piel y colisiones por mechón. El reductor de LOD indicó que el 15,28 % de las aristas se comparte entre más de dos triángulos. Falta depurar la topología y revisar a distancia las combinaciones de prendas.
+
+Puede haber deslizamiento lateral y penetraciones en apoyos extremos, ropa y sombrero. Faltan giros con pie plantado, arranques y frenadas específicos, Blend Space y montajes propios. La silla sigue usando aproximación directa. Falta probar manualmente F2, ratón, pausa y persistencia tras un reinicio completo. No se crearon escenarios definitivos.
+
+---
+
 # Life Simulator 0.2 · 16 de diciembre de 2026
 
 La rama de trabajo conserva el módulo y el laboratorio de 0.1. Al comenzar se verificó el código contra 6017399 y se creó la etiqueta life-0.1. No había Blueprints propios en Content. La malla anterior, sus materiales y nueve secuencias permanecen en el árbol de origen. El juego nuevo utiliza Eva. Ejecutables separados en Builds/Windows y Builds/0.2/Windows.

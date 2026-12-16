@@ -85,6 +85,9 @@ public:
  void ApplyLook();
  void EditName();
  float SeatBlend=0;
+ float Transition=0, VaultTime=0, Touchdown=0;
+ bool InAir=false;
+ FVector Ledge=FVector::ZeroVector;
  UPROPERTY() TObjectPtr<class UPointLightComponent> Fill;
  TArray<FString> Styles,Haircuts;
  FString SaveSlot=TEXT("Perfil");
