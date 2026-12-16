@@ -15,8 +15,11 @@ void ALifePlayer::ApplyLook(){
   FString S=Slots[i].ToString();
   bool Show=true;
   if(S.StartsWith("Skin")||S=="Eyes"){
-   const TCHAR* Path=S=="Eyes"?TEXT("/Game/Eva03/M_Iris.M_Iris"):TEXT("/Game/Eva03/M_Piel.M_Piel");
+   const TCHAR* Path=S=="Eyes"?TEXT("/Game/Eva04/M_Iris.M_Iris"):TEXT("/Game/Eva04/M_Piel.M_Piel");
    if(auto Material=LoadObject<UMaterialInterface>(nullptr,Path))Body->SetMaterial(i,Material);
+  }
+  if(S=="Brows"||S=="Lashes"){
+   if(auto Mat=LoadObject<UMaterialInterface>(nullptr,*FString::Printf(TEXT("/Game/Eva04/M_%s.M_%s"),*S,*S)))Body->SetMaterial(i,Mat);
   }
   if(S.StartsWith("Jacket"))Show=Profile->Jacket;
   if(S.StartsWith("Top"))Show=!Profile->Jacket&&S==FString::Printf(TEXT("Top%d"),Profile->Top);
@@ -24,13 +27,13 @@ void ALifePlayer::ApplyLook(){
   if(S.StartsWith("Shoe"))Show=S==FString::Printf(TEXT("Shoe%d"),Profile->Shoes);
   if(S.StartsWith("Hair"))Show=S==FString::Printf(TEXT("Hair%d"),Profile->Hair);
   if(S.StartsWith("Hair")&&Show){
-   auto Master=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Eva03/M_Pelo.M_Pelo"));
+   auto Master=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Eva04/M_Pelo.M_Pelo"));
    if(Master){
     auto Dyn=Body->CreateDynamicMaterialInstance(i,Master);
     if(Dyn){
      const FLinearColor Colors[]={FLinearColor::White,FLinearColor(.18f,.16f,.16f),FLinearColor(1.7f,.58f,.37f),FLinearColor(2.7f,2.1f,1.3f)};
      Dyn->SetVectorParameterValue("Tono",Colors[FMath::Clamp(Profile->Tone,0,3)]);
-     Dyn->SetTextureParameterValue("Mapa",LoadObject<UTexture2D>(nullptr,*FString::Printf(TEXT("/Game/Eva03/Eva/Textures/%sMap.%sMap"),*S,*S)));
+     Dyn->SetTextureParameterValue("Mapa",LoadObject<UTexture2D>(nullptr,*FString::Printf(TEXT("/Game/Eva04/Eva/Textures/%sMap.%sMap"),*S,*S)));
     }
    }
   }

@@ -1,5 +1,5 @@
 import unreal as u
-root='/Game/Eva03'
+root='/Game/Eva04'
 asset=u.EditorAssetLibrary
 tools=u.AssetToolsHelpers.get_asset_tools()
 edit=u.MaterialEditingLibrary
@@ -35,8 +35,29 @@ def surface(name,texture,rough,spec,skin=False):
         edit.connect_material_property(glint,'',mp.MP_EMISSIVE_COLOR)
     edit.recompile_material(m)
     asset.save_loaded_asset(m,False)
-surface('M_Iris','EyesMap',.18,.68)
-surface('M_Piel','Skin0Map',.55,.34,True)
+def detail(name,tint,opacity):
+    key='M_'+name
+    m=asset.load_asset(root+'/'+key) if asset.does_asset_exist(root+'/'+key) else tools.create_asset(key,root,u.Material,u.MaterialFactoryNew())
+    edit.delete_all_material_expressions(m)
+    m.set_editor_property('used_with_skeletal_mesh',True)
+    m.set_editor_property('two_sided',True)
+    m.set_editor_property('blend_mode',u.BlendMode.BLEND_TRANSLUCENT)
+    m.set_editor_property('shading_model',u.MaterialShadingModel.MSM_UNLIT)
+    tex=edit.create_material_expression(m,u.MaterialExpressionTextureSample,-800,30)
+    tex.set_editor_property('texture',asset.load_asset(root+'/Eva/Textures/'+name+'Map'))
+    color=edit.create_material_expression(m,u.MaterialExpressionConstant3Vector,-400,-110)
+    color.set_editor_property('constant',u.LinearColor(*tint,1))
+    edit.connect_material_property(color,'',mp.MP_EMISSIVE_COLOR)
+    alpha=edit.create_material_expression(m,u.MaterialExpressionMultiply,-380,170)
+    alpha.set_editor_property('const_b',opacity)
+    edit.connect_material_expressions(tex,'A',alpha,'A')
+    edit.connect_material_property(alpha,'',mp.MP_OPACITY)
+    edit.recompile_material(m)
+    asset.save_loaded_asset(m,False)
+detail('Brows',(.045,.020,.012),1.18)
+detail('Lashes',(.013,.007,.005),1.06)
+surface('M_Iris','EyesMap',.21,.56)
+surface('M_Piel','Skin0Map',.63,.29,True)
 mesh=asset.load_asset(root+'/Eva/SkeletalMeshes/Eva')
 sk=mesh.get_editor_property('skeleton')
 if not asset.does_asset_exist(root+'/ABP_Eva'):
@@ -50,5 +71,12 @@ if not asset.does_asset_exist(root+'/ABP_Eva'):
 sub=u.get_editor_subsystem(u.SkeletalMeshEditorSubsystem)
 u.log('LOD methods '+str([a for a in dir(sub) if 'lod' in a]))
 if hasattr(sub,'regenerate_lod'):
-    u.log('LOD result '+str(sub.regenerate_lod(mesh,2,False,False)))
+    u.log('LOD result '+str(sub.regenerate_lod(mesh,3,True,False)))
     asset.save_loaded_asset(mesh,False)
+if not asset.does_asset_exist(root+'/BS_Paso'):
+    factory=u.BlendSpaceFactory1D()
+    factory.set_editor_property('target_skeleton',sk)
+    gait=tools.create_asset('BS_Paso',root,u.BlendSpace1D,factory)
+    sequences=[asset.load_asset(root+'/Eva/SkeletalMeshes/Eva'+k) for k in ('Idle','Slow','Walk','Jog','Run')]
+    assert u.LifeAnim.configure_gait(gait,sequences)
+    asset.save_loaded_asset(gait,False)

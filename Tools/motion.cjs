@@ -34,6 +34,8 @@ for(const [name,src,drop,angles] of [
  ['Perch','idle',20,{UpLeg:-60,Leg:83,Foot:-23,Spine:30,Neck:-17}],
  ['Jog','run',1,{}],
  ['Slow','walk',0,{}],
+ ['Back','walk',0,{}],['SideL','walk',0,{}],['SideR','walk',0,{}],
+ ['PivotL','walk',2,{}],['PivotR','walk',2,{}],
  ['Prone','idle',75,{Hips:90,Neck:-53,Head:-20,Arm:-145}],
  ['Crawl','walk',74,{Hips:90,Neck:-52,Head:-20,Arm:-135,Leg:6}]
 ]){
@@ -89,9 +91,29 @@ for(const [name,src,drop,angles] of [
   if(['UpLeg','Leg','Foot','Spine'].includes(key))q=q.map((v,k)=>v*fraction+(k===3?Math.sign(q[3])*(1-fraction):0))
   if(name==='Slow'&&key==='Arm')q=arm(sign*Math.cos(t*2*Math.PI)*11)
  }
+ if(name==='Back'){
+  if(['UpLeg','Leg','Foot','Arm'].includes(key))q=q.map((v,k)=>v*.74+(k===3?Math.sign(q[3])*.26:0))
+ }
+ if(name.startsWith('Side')||name.startsWith('Pivot')){
+  const side=name.endsWith('L')?1:-1,pivot=name.startsWith('Pivot')
+  const phase=t*2*Math.PI+(sign*side>0?0:Math.PI)
+  const lift=Math.max(0,Math.sin(phase))
+  const yaw=d=>[0,Math.sin(d*Math.PI/360),0,Math.cos(d*Math.PI/360)]
+  const reach=side*Math.cos(phase)*(pivot?4:12)+sign*(pivot?4:7)
+  if(key==='UpLeg')q=mul(yaw(side*lift*(pivot?26:8)),mul(turn(reach),tilt(-6-lift*21)))
+  if(key==='Leg')q=tilt(10+lift*34)
+  if(key==='Foot')q=mul(turn(-reach),tilt(-4-lift*13))
+  if(key==='Arm')q=arm(wave*7,12+lift*4)
+  if(key==='Spine')q=mul(yaw(side*(pivot?15:5)),tilt(4))
+ }
  const v=mul(mul(inv(p),q),r),l=Math.hypot(...v)
  out.push(...v.map(t=>t/l))
  }
+ }
+ if(name==='Back'){
+  const width=path==='rotation'?4:3
+  const reversed=Array.from(time,(_,i)=>out.slice(i*width,(i+1)*width)).reverse().flat()
+  out.splice(0,out.length,...reversed)
  }
  channels.push({sampler:samplers.length,target:{node,path}})
  samplers.push({input:add(time,1),output:add(out,path==='rotation'?4:3),interpolation:'LINEAR'})

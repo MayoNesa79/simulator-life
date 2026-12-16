@@ -26,6 +26,9 @@ UCLASS()
 class ULifeAnim : public UAnimInstance {
  GENERATED_BODY()
  FAnimInstanceProxy* CreateAnimInstanceProxy() override;
+public:
+ UFUNCTION(BlueprintCallable,Category="Life")
+ static bool ConfigureGait(class UBlendSpace1D* Space,const TArray<UAnimSequence*>& Sequences);
 };
 UCLASS()
 class ALabMode : public AGameModeBase {
@@ -61,6 +64,10 @@ public:
  UPROPERTY() TMap<FName,TObjectPtr<UAnimSequence>> Clips;
  UPROPERTY(BlueprintReadOnly) EPosture Pose=EPosture::Standing;
  UPROPERTY(BlueprintReadOnly) float Energy=100;
+ UPROPERTY() TObjectPtr<class UBlendSpace1D> Gait;
+ UPROPERTY() TMap<FName,TObjectPtr<class UAnimMontage>> Interactions;
+ bool TurnRight=false;
+ float LastFacing=0,TurnHold=0;
  FName Clip="Idle";
  float Rate=1;
  bool First=false,Fast=false,Slow=false,Tired=false,Jog=false;

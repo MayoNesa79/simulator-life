@@ -1,0 +1,1 @@
+[2026.12.16-17.57.06:466][ 73]LogTemp: Display: FRAMETIME n=4072 meanFPS=59.992 minFPS=55.631 p50ms=16.667 p95ms=17.047 p99ms=17.307 maxms=17.976

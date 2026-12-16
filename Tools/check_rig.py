@@ -16,7 +16,7 @@ def read(i):
 names=[n['name'] for n in nodes[:-1]]
 skin=doc['skins'][0]
 assert len(names)==len(set(names))==len(skin['joints'])
-assert len(doc['animations'])==16
+assert len(doc['animations'])==21
 parts=doc['meshes'][0]['primitives']
 assert len(parts)==33
 total=np.zeros(len(names))
@@ -28,7 +28,7 @@ for part in parts:
     assert j.max()<len(names) and w.min()>=0
     assert np.allclose(w.sum(1),1,atol=1.e-5),m
     np.add.at(total,j,w)
-for k in ['LeftEye','RightEye','Lids','Pony','Locks','Ends']+[n for n in names if 'Digit' in n]:
+for k in ['LeftEye','RightEye','Lids','Pony','Locks','Ends','LeftSmile','RightSmile','LeftBrow','RightBrow','LeftWisp','RightWisp']+[n for n in names if 'Digit' in n]:
     assert total[names.index(k)]>.01,k
 parents={c:i for i,n in enumerate(nodes) for c in n.get('children',[])}
 def sample(local):

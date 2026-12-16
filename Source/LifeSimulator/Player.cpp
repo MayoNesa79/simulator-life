@@ -1,4 +1,8 @@
 #include "Life.h"
+#include "Misc/App.h"
+#include "HAL/PlatformMemory.h"
+#include "Animation/BlendSpace1D.h"
+#include "Animation/AnimMontage.h"
 #include "Components/PointLightComponent.h"
 #include "UnrealClient.h"
 #include "Kismet/KismetSystemLibrary.h"
@@ -34,7 +38,7 @@ ALifePlayer::ALifePlayer(){
  View=CreateDefaultSubobject<UCameraComponent>("Exterior");
  Fill=CreateDefaultSubobject<UPointLightComponent>("LuzSuave");
  Fill->SetupAttachment(RootComponent); Fill->SetRelativeLocation(FVector(126,-35,66));
- Fill->SetIntensity(520.f);Fill->SetAttenuationRadius(220);Fill->SetCastShadows(false);
+ Fill->SetIntensity(345.f);Fill->SetSourceRadius(19.f);Fill->SetAttenuationRadius(220);Fill->SetCastShadows(false);
  Fill->SetLightColor(FLinearColor(1,.87f,.76f));
  View->SetupAttachment(Arm,USpringArmComponent::SocketName); View->FieldOfView=78;
  Eyes=CreateDefaultSubobject<UCameraComponent>("Ojos");
@@ -44,12 +48,23 @@ ALifePlayer::ALifePlayer(){
 void ALifePlayer::BeginPlay(){
  Super::BeginPlay();
  if(FParse::Param(FCommandLine::Get(),TEXT("LifePerf")))Benchmark=0;
- if(Benchmark>=0||FParse::Param(FCommandLine::Get(),TEXT("LifeTest")))SaveSlot=TEXT("Prueba03");
+ if(Benchmark>=0||FParse::Param(FCommandLine::Get(),TEXT("LifeTest")))SaveSlot=TEXT("Prueba04");
  GConfig->GetArray(TEXT("Vestuario"),TEXT("Conjunto"),Styles,GGameIni);
  GConfig->GetArray(TEXT("Vestuario"),TEXT("Peinado"),Haircuts,GGameIni);
  if(Styles.Num()<4)Styles={TEXT("Diario"),TEXT("Deporte"),TEXT("Casa"),TEXT("Trabajo")};
  if(Haircuts.Num()<3)Haircuts={TEXT("Coleta"),TEXT("Corto"),TEXT("Trenza")};
  if(UGameplayStatics::DoesSaveGameExist(SaveSlot,0))Profile=Cast<ULifeProfile>(UGameplayStatics::LoadGameFromSlot(SaveSlot,0));
+ if(FParse::Param(FCommandLine::Get(),TEXT("LifeTest"))){
+  if(Profile){
+   UE_LOG(LogTemp,Display,TEXT("RELOAD default=%d name=%d quality=%d"),Profile->Hair==0&&!Profile->Hat&&!Profile->Jacket&&Profile->Top==0,Profile->Name==TEXT("Ana"),Profile->Quality);
+  }
+  // Deterministic appearance even if the previous circuit was interrupted.
+  Profile=NewObject<ULifeProfile>(this);
+  if(FParse::Param(FCommandLine::Get(),TEXT("LifeFilm"))){
+   FApp::SetFixedDeltaTime(1./24.);
+   FApp::SetUseFixedTimeStep(true);
+  }
+ }
  if(!Profile)Profile=NewObject<ULifeProfile>(this);
  Profile->Top=FMath::Clamp(Profile->Top,0,Styles.Num()-1);
  Profile->Bottom=FMath::Clamp(Profile->Bottom,0,Styles.Num()-1);
@@ -57,12 +72,21 @@ void ALifePlayer::BeginPlay(){
  Profile->Hair=FMath::Clamp(Profile->Hair,0,Haircuts.Num()-1);
  Profile->Tone=FMath::Clamp(Profile->Tone,0,3);
  Calidad(Profile->Quality);
- FString Base=TEXT("/Game/Eva03/Eva/SkeletalMeshes/Eva");
+ FString Base=TEXT("/Game/Eva04/Eva/SkeletalMeshes/Eva");
  GetMesh()->SetSkeletalMesh(LoadObject<USkeletalMesh>(nullptr,*(Base+TEXT(".Eva"))));
- for(FString N: TArray<FString>{"Idle","Walk","Run","Low","Duck","Seat","Leap","Prone","Crawl","Fall","Land","Vault","Kneel","Perch","Jog","Slow"})
+ for(FString N: TArray<FString>{"Idle","Walk","Run","Low","Duck","Seat","Leap","Prone","Crawl","Fall","Land","Vault","Kneel","Perch","Jog","Slow","Back","SideL","SideR","PivotL","PivotR"})
   Clips.Add(FName(*N),LoadObject<UAnimSequence>(nullptr,*(Base+N+TEXT(".Eva")+N)));
+ Gait=LoadObject<UBlendSpace1D>(nullptr,TEXT("/Game/Eva04/BS_Paso.BS_Paso"));
+ for(FString Action:TArray<FString>{"Kneel","Perch","Land","Vault"}){
+  auto Path=FString::Printf(TEXT("/Game/Eva04/AM_%s.AM_%s"),*Action,*Action);
+  if(auto Montage=LoadObject<UAnimMontage>(nullptr,*Path))Interactions.Add(FName(*Action),Montage);
+ }
+ UE_LOG(LogTemp,Display,TEXT("INTERACTIONS montages=%d"),Interactions.Num());
+ int Loaded=0;
+ for(const auto& Pair:Clips)if(Pair.Value)++Loaded;
+ UE_LOG(LogTemp,Display,TEXT("MOTION loaded=%d samples=%d quality=%d"),Loaded,Gait?Gait->GetBlendSamples().Num():0,Profile->Quality);
  ApplyLook();
- auto AnimClass=LoadClass<ULifeAnim>(nullptr,TEXT("/Game/Eva03/ABP_Eva.ABP_Eva_C"));
+ auto AnimClass=LoadClass<ULifeAnim>(nullptr,TEXT("/Game/Eva04/ABP_Eva.ABP_Eva_C"));
  GetMesh()->SetAnimInstanceClass(AnimClass?AnimClass:ULifeAnim::StaticClass());
  UE_LOG(LogTemp,Display,TEXT("RIG class=%s bones=%d lod=%d"),*GetNameSafe(AnimClass),GetMesh()->GetNumBones(),GetMesh()->GetNumLODs());
  UE_LOG(LogTemp,Display,TEXT("LAB mesh=%s bounds=%s clips=%d"),*GetNameSafe(GetMesh()->GetSkeletalMeshAsset()),*GetMesh()->Bounds.BoxExtent.ToString(),Clips.Num());
@@ -119,7 +143,12 @@ void ALifePlayer::SetupPlayerInputComponent(UInputComponent* Input){
 void ALifePlayer::Move(float Angle){
  if(Dressing)return;
  Aligning=false;
- if(Pose!=EPosture::Seat)AddMovementInput(FRotator(0,GetControlRotation().Yaw+Angle,0).Vector());
+ FVector Dir=FRotator(0,GetControlRotation().Yaw+Angle,0).Vector();
+ if(Pose==EPosture::Prone){
+  const auto Turn=First?GetActorQuat():Dir.Rotation().Quaternion();
+  if(GetWorld()->OverlapBlockingTestByChannel(GetActorLocation()+Dir*8,Turn,ECC_Pawn,FCollisionShape::MakeBox(FVector(88,22,14)),FCollisionQueryParams(NAME_None,false,this)))return;
+ }
+ if(Pose!=EPosture::Seat)AddMovementInput(Dir);
 }
 void ALifePlayer::LookX(const FInputActionValue& V){AddControllerYawInput(V.Get<float>()*.65);}
 void ALifePlayer::LookY(const FInputActionValue& V){AddControllerPitchInput(-V.Get<float>()*.65);}
@@ -140,6 +169,11 @@ void ALifePlayer::Change(EPosture Next){
  auto C=GetCapsuleComponent();
  float H=Next==EPosture::Low?74:Next==EPosture::Prone?34:94;
  FVector Pos=GetActorLocation()+FVector(0,0,H-C->GetUnscaledCapsuleHalfHeight());
+ if(Next==EPosture::Prone){
+  // The feet and head extend beyond the movement capsule when lying down.
+  FCollisionQueryParams Query(NAME_None,false,this);
+  if(GetWorld()->OverlapBlockingTestByChannel(Pos+FVector(0,0,1),GetActorQuat(),ECC_Pawn,FCollisionShape::MakeBox(FVector(89,23,16)),Query))return;
+ }
  if(GetWorld()->OverlapBlockingTestByChannel(Pos,FQuat::Identity,ECC_Pawn,FCollisionShape::MakeCapsule(32,H-1),FCollisionQueryParams(NAME_None,false,this)))return;
  float OldZ=GetActorLocation().Z;
  C->SetCapsuleHalfHeight(H,false); SetActorLocation(Pos);
@@ -147,8 +181,8 @@ void ALifePlayer::Change(EPosture Next){
  float DeltaZ=OldZ-Pos.Z;
  Eyes->AddLocalOffset(FVector(0,0,DeltaZ));
  Arm->AddLocalOffset(FVector(0,0,DeltaZ));
- if(Pose==EPosture::Seat||Next==EPosture::Seat)Transition=.25f;
- else if(Pose==EPosture::Prone||Next==EPosture::Prone)Transition=.28f;
+ if(Pose==EPosture::Seat||Next==EPosture::Seat)Transition=.32f;
+ else if(Pose==EPosture::Prone||Next==EPosture::Prone)Transition=.36f;
  Pose=Next; bUseControllerRotationYaw=First&&Pose!=EPosture::Seat;
 }
 void ALifePlayer::Use(){
@@ -182,7 +216,10 @@ void ALifePlayer::Leap(){
   if(GetWorld()->LineTraceSingleByChannel(Top,Edge+FVector(0,0,55),Edge,ECC_Visibility,Params)&&Top.ImpactNormal.Z>.8&&Top.GetActor()==Hit.GetActor()){
    Ledge=Top.ImpactPoint;
    VaultTime=.92f;
-   LaunchCharacter(Dir*225+FVector(0,0,455),true,true);
+   const float Rise=Top.ImpactPoint.Z-GetActorLocation().Z+GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+   const float Gravity=FMath::Abs(GetCharacterMovement()->GetGravityZ());
+   const float Up=FMath::Sqrt(2*Gravity*(Rise+24.f));
+   LaunchCharacter(Dir*225+FVector(0,0,Up),true,true);
    return;
   }
  }
@@ -205,7 +242,9 @@ void ALifePlayer::Tick(float Dt){
  GetMesh()->SetRelativeLocation(FVector(-60*SeatBlend,0,-GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight()+2*SeatBlend));
  float Speed=GetVelocity().Size2D();
  bool Sprint=Fast&&!Slow&&!Tired&&Pose==EPosture::Standing;
- M->MaxWalkSpeed=Pose==EPosture::Prone?55:Pose==EPosture::Low?106:Slow?75:Sprint?560:Jog?320:158;
+ const FVector Intent=GetActorTransform().InverseTransformVectorNoScale(M->GetCurrentAcceleration()).GetSafeNormal2D();
+ const bool Strafe=First&&Intent.X<.5&& !Intent.IsNearlyZero();
+ M->MaxWalkSpeed=Pose==EPosture::Prone?55:Pose==EPosture::Low?106:Slow?75:Strafe?150:Sprint?560:Jog?320:158;
  Energy=FMath::Clamp(Energy+Dt*(Sprint&&Speed>200?-14:Speed<5?12:5),0.f,100.f);
  if(Energy<=0)Tired=true;else if(Energy>30)Tired=false;
  bool Moving=Speed>5;
@@ -221,7 +260,20 @@ void ALifePlayer::Tick(float Dt){
  else if(Pose==EPosture::Low)Clip=Moving?"Duck":"Low";
  else if(Touchdown>0)Clip="Land";
  else Clip=!Moving?"Idle":Speed>415?"Run":Speed>230?"Jog":Slow?"Slow":"Walk";
- Rate=Clip=="Run"?Speed/430:Clip=="Jog"?Speed/345:Clip=="Walk"?Speed/154:Clip=="Slow"?Speed/104:Clip=="Crawl"?Speed/75:Clip=="Duck"?Speed/122:1;
+ const float Facing=GetActorRotation().Yaw;
+ const float Turn=FMath::FindDeltaAngleDegrees(LastFacing,Facing)/FMath::Max(.001f,Dt);
+ LastFacing=Facing;
+ TurnHold=FMath::Max(0.f,TurnHold-Dt);
+ if(First&&Clip=="Idle"){
+  if(FMath::Abs(Turn)>48.f){TurnHold=.24f;TurnRight=Turn>0;Clip=TurnRight?"PivotR":"PivotL";}
+  else if(TurnHold>0)Clip=TurnRight?"PivotR":"PivotL";
+ }else TurnHold=0;
+ if(First&&(Clip=="Walk"||Clip=="Slow"||Clip=="Jog"||Clip=="Run")){
+  const FVector Local=GetActorTransform().InverseTransformVectorNoScale(GetVelocity());
+  if(FMath::Abs(Local.Y)>FMath::Abs(Local.X))Clip=Local.Y>0?"SideR":"SideL";
+  else if(Local.X<0)Clip="Back";
+ }
+ Rate=Clip=="Back"?Speed/115:Clip=="SideR"||Clip=="SideL"?Speed/102:Clip=="Run"?Speed/430:Clip=="Jog"?Speed/345:Clip=="Walk"?Speed/154:Clip=="Slow"?Speed/104:Clip=="Crawl"?Speed/75:Clip=="Duck"?Speed/122:1;
  Rate=FMath::Clamp(Rate,.32f,1.55f);
  float Height=Pose==EPosture::Prone?31:Pose==EPosture::Seat?123:Pose==EPosture::Low?129:160;
  float Z=Height-GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight();
@@ -233,6 +285,18 @@ void ALifePlayer::Tick(float Dt){
 }
 void ALifePlayer::Test(float Dt){
  static float Elapsed=0;
+ static const bool Film=FParse::Param(FCommandLine::Get(),TEXT("LifeFilm"));
+ static TArray<double> Times;
+ static double Prior=0;
+ const double Stamp=FPlatformTime::Seconds();
+ if(Prior>0)Times.Add((Stamp-Prior)*1000.);
+ Prior=Stamp;
+ if(Film){
+  static int N=0;
+  if((Elapsed>=.5f&&Elapsed<1.f)||(Elapsed>=2.25f&&Elapsed<8.f)||(Elapsed>=9.95f&&Elapsed<11.f)||(Elapsed>=13.f&&Elapsed<17.f)||(Elapsed>=45.75f&&Elapsed<47.f)||(Elapsed>=56.f&&Elapsed<61.f)){
+   FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("Film%04d.png"),N++),true,false);
+  }
+ }
  static bool JumpSeen=false;
  if(!JumpSeen&&Elapsed>8&&Elapsed<9&&Clip=="Leap"){
   JumpSeen=true;UE_LOG(LogTemp,Display,TEXT("LAB salto confirmado"));
@@ -247,6 +311,33 @@ void ALifePlayer::Test(float Dt){
  };
  if(Step<8||Step==10||Step==11||(Step>=31&&Step<43)||Step==43||Step==44||Step==47)Press(EKeys::W);
  if(Step<6||Step==10)Controller->SetControlRotation(FRotator(Step==1?-85:-12,0,0));
+ if(Step==52)Press(EKeys::A);
+ if(Step==53)Press(EKeys::D);
+ if(Step==54)Press(EKeys::S);
+ if(Step==55)Controller->SetControlRotation(FRotator(-28,120*(Elapsed-Step),0));
+ if(Step>=56&&Step<60){
+  Press(EKeys::W);
+  if(Step==57||Step==58)Press(EKeys::LeftShift);
+  Controller->SetControlRotation(FRotator(-7,Step==58?(Elapsed-58)*-57.f:Step>=59?-57.f:0.f,0));
+ }
+ if((Step==3||Step==32||Step==36||Step==41)&&!Film){
+  static double NextContact=0;
+  if(Stamp>=NextContact){
+   NextContact=Stamp+.05;
+   for(FName Foot:{FName("LeftFoot"),FName("RightFoot")}){
+    const FVector Ankle=GetMesh()->GetSocketLocation(Foot);
+    FHitResult Surface;
+    if(GetWorld()->LineTraceSingleByChannel(Surface,Ankle+FVector(0,0,25),Ankle-FVector(0,0,70),ECC_Visibility,FCollisionQueryParams(NAME_None,false,this))){
+     UE_LOG(LogTemp,Display,TEXT("CONTACT %d %s gap=%.2f normalZ=%.3f"),Step,*Foot.ToString(),Ankle.Z-Surface.ImpactPoint.Z-9.,Surface.ImpactNormal.Z);
+    }
+   }
+  }
+ }
+ if(Step==46&&VaultTime>.56f&&VaultTime<.85f){
+  const auto Wrist=GetMesh()->GetSocketLocation("LeftHand");
+  const auto Other=GetMesh()->GetSocketLocation("RightHand");
+  UE_LOG(LogTemp,Display,TEXT("LEDGE t=%.3f leftZ=%.1f rightZ=%.1f leftX=%.1f rightX=%.1f"),.92f-VaultTime,Wrist.Z-Ledge.Z,Other.Z-Ledge.Z,Wrist.X-Ledge.X,Other.X-Ledge.X);
+ }
  if(Step==43)Press(EKeys::LeftAlt);
  if(Step==44&&Elapsed-Step<.1)Press(EKeys::T);
  if(Step==45&&Elapsed-Step<.1)Press(EKeys::T);
@@ -257,7 +348,7 @@ void ALifePlayer::Test(float Dt){
  static int Frames=0; static double Start=FPlatformTime::Seconds();
  ++Frames;
  static int LastShot=-1;
- if(Elapsed-Step>.78f&&LastShot!=Step){LastShot=Step;if(!IsRunningCommandlet() && FParse::Param(FCommandLine::Get(),TEXT("LifeShots"))) FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("Lab%d.png"),Step),true,false);}
+ if(Elapsed-Step>(Step==46?.125f:.78f)&&LastShot!=Step){LastShot=Step;if(!IsRunningCommandlet() && FParse::Param(FCommandLine::Get(),TEXT("LifeShots"))) FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("Lab%d.png"),Step),true,false);}
  static FName LastClip;
  if(LastClip!=Clip){
   UE_LOG(LogTemp,Display,TEXT("STATE %s"),*Clip.ToString());
@@ -266,6 +357,8 @@ void ALifePlayer::Test(float Dt){
  if(int(Elapsed)==Step)return;
  double Now=FPlatformTime::Seconds();
  UE_LOG(LogTemp,Display,TEXT("METRIC %d FPS=%.2f look=%d/%d/%d"),Step,Frames/(Now-Start),Profile->Top,Profile->Bottom,Profile->Shoes);
+ const auto Mem=FPlatformMemory::GetStats();
+ UE_LOG(LogTemp,Display,TEXT("RAM %d workingMiB=%.1f peakMiB=%.1f"),Step,Mem.UsedPhysical/1048576.,Mem.PeakUsedPhysical/1048576.);
  Start=Now;Frames=0;
  UE_LOG(LogTemp,Display,TEXT("LAB %d %s %s energy=%.1f first=%d head=%s foot=%s"),Step,*Clip.ToString(),*GetActorLocation().ToString(),Energy,First,*GetMesh()->GetSocketLocation("Head").ToString(),*GetMesh()->GetSocketLocation("LeftFoot").ToString());
 
@@ -305,12 +398,41 @@ void ALifePlayer::Test(float Dt){
  if(Step==38){TeleportTo(FVector(50,-1040,120),FRotator::ZeroRotator);Controller->SetControlRotation(FRotator(-18,0,0));}
  if(Step==42){TeleportTo(FVector(0,1030,96),FRotator::ZeroRotator);Controller->SetControlRotation(FRotator(-12,0,0));}
  if(Step==44){TeleportTo(FVector(590,435,96),FRotator::ZeroRotator);GetCharacterMovement()->StopMovementImmediately();}
- if(Step==45){Controller->SetControlRotation(FRotator(-12,90,0));Leap();}
+ if(Step==45){Arm->SocketOffset.Y=0;Controller->SetControlRotation(FRotator(-12,90,0));Leap();}
  if(Step==47){TeleportTo(FVector(0,0,96),FRotator::ZeroRotator);GetCharacterMovement()->StopMovementImmediately();Dress();Row=4;Select(-1);}
  if(Step==48){Controller->SetControlRotation(FRotator(-3,151,0));Arm->TargetArmLength=86;Arm->SocketOffset.Y=0;}
  if(Step==49){Controller->SetControlRotation(FRotator(-5,24,0));Arm->TargetArmLength=172;}
  if(Step==50){Select(1);Dress();}
- if(Step==51)UKismetSystemLibrary::QuitGame(this,nullptr,EQuitPreference::Quit,false);
+ if(Step==51){TeleportTo(FVector(0,-700,96),FRotator::ZeroRotator);Controller->SetControlRotation(FRotator(-64,0,0));Switch();}
+ if(Step==54)GetCharacterMovement()->StopMovementImmediately();
+ if(Step==55){
+  Switch();TeleportTo(FVector(-580,930,96),FRotator::ZeroRotator);
+  Controller->SetControlRotation(FRotator(-7,0,0));
+  Profile->Hair=3;ApplyLook();Arm->TargetArmLength=215;Arm->SocketOffset.Y=21;
+ }
+ if(Step==60){
+  TeleportTo(FVector(128,305,96),FRotator::ZeroRotator);
+  Arm->TargetArmLength=310;Arm->SocketOffset.Y=42;Use();
+ }
+ if(Step==61){Switch();Controller->SetControlRotation(FRotator(-70,0,0));}
+ if(Step==62){Switch();Use();Controller->SetControlRotation(FRotator(-8,145,0));}
+ if(Step==63){
+  Change(EPosture::Prone);
+  UE_LOG(LogTemp,Display,TEXT("LAB chairClearance=%d"),Pose==EPosture::Standing);
+  TeleportTo(FVector(0,0,96),FRotator::ZeroRotator);Change(EPosture::Prone);
+  Arm->SocketOffset.Y=0;Arm->TargetArmLength=390;Controller->SetControlRotation(FRotator(-17,88,0));}
+ if(Step==64){Change(EPosture::Standing);}
+ if(Step==65){TeleportTo(FVector(0,0,96),FRotator::ZeroRotator);Dress();Arm->TargetArmLength=80;Arm->SocketOffset.Y=0;Controller->SetControlRotation(FRotator(-2,218,0));}
+ if(Step==66){Controller->SetControlRotation(FRotator(-3,100,0));}
+ if(Step==67){Dress();Profile->Hair=0;Save();
+  Times.Sort();
+  if(Times.Num()){
+   double Sum=0;for(double Ms:Times)Sum+=Ms;
+   auto Quantile=[&](double Q){return Times[FMath::Clamp(FMath::CeilToInt(Q*Times.Num())-1,0,Times.Num()-1)];};
+   UE_LOG(LogTemp,Display,TEXT("FRAMETIME n=%d meanFPS=%.3f minFPS=%.3f p50ms=%.3f p95ms=%.3f p99ms=%.3f maxms=%.3f"),Times.Num(),1000.*Times.Num()/Sum,1000./Times.Last(),Quantile(.5),Quantile(.95),Quantile(.99),Times.Last());
+  }
+  UKismetSystemLibrary::QuitGame(this,nullptr,EQuitPreference::Quit,false);
+ }
 }
 
 // Standalone profiling pass. Each mode runs for three seconds after warm-up.

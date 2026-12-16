@@ -1,3 +1,51 @@
+# Life Simulator 0.4 · 16 de diciembre de 2026
+
+[Ejecutable Windows](../Builds/0.4/Windows/LifeSimulator.exe) · [Comparador visual](../Screenshots/Comparar.html) · [Vídeo](../Screenshots/0.4/Movimiento.mp4) · [Recursos y alternativas](Assets.md) · [Arquitectura](TDD.md)
+
+## Resultado y alcance
+
+Esta versión sirve para seguir probando la protagonista y preparar la integración. No considero cerrado el acabado visual. MakeHuman permite conservar cuerpo fijo, prendas y guardado con un coste razonable. Su piel, pelo y expresiones todavía se distinguen de un personaje de alta fidelidad en primeros planos. Antes de una sustitución conviene validar una cabeza de mayor detalle con animación facial y guías de pelo en un ensayo controlado con la misma ropa, memoria y resolución. No se han construido escenarios definitivos.
+
+Se partió de life-0.3 (117d16b). Las carpetas anteriores siguen intactas. Las dos perspectivas conservan WASD, ratón y V. La ranura del usuario sigue siendo Perfil, independiente en cada carpeta. El circuito usa Prueba04 y comienza con apariencia repetible después de comprobar si encuentra una partida previa. Se verificó la lectura entre procesos y la lectura de cambios de pelo, tono y accesorio en una misma ejecución. Falta probar una partida real de usuario migrada y recorrer manualmente todas las opciones de F2, ratón y pausa.
+
+## Inspección visual y contactos
+
+- Frente a 0.3 se suavizaron las cejas y pestañas, se cambió el iris y se redujo el brillo facial. Comisuras y cejas cambian con la acción. La expresividad es todavía limitada y el parpadeo es procedural. Quedan transiciones duras en la línea del pelo y posibles oclusiones del ojo con el flequillo corto.
+- La primera iteración mostró la melena atravesando la espalda al correr. Se corrigió el sentido del balanceo y se añadió la separación de tres puntos respecto al torso. Se revisaron carrera, giro y parada. Las puntas aún se desplazan en grupos. Falta colisión individual de mechones y probar todas las combinaciones de chaqueta y sombrero. El reductor sigue detectando un 15,28 % de aristas compartidas por más de dos triángulos. Se comprobaron tres LOD cargados, sin validar cada cambio a distancia.
+- La primera toma tumbada mostró piernas bajo la silla. Ahora la consulta de espacio bloquea ese intento y se repite la acción en suelo libre. La vista de primera persona se revisó de pie mirando abajo, agachada, tumbada y sentada. La cápsula y la caja auxiliar no garantizan ausencia de cruces al girar o en superficies muy abruptas.
+- [140 observaciones de pie](Contactos04.csv) en cuatro tramos. Restando 9 cm a la altura del tobillo, los mínimos aproximados fueron −5,65 cm en subida, −0,10 en rampa, −4,62 en descenso y −2,07 en irregular. Se incluye el balanceo. Los valores negativos indican riesgo de penetración y la altura positiva puede corresponder al paso. Falta resolver el apoyo de punta y talón por separado y el deslizamiento en cambios de dirección.
+- [Trepa](Apoyo04.csv). La mínima altura de muñecas sobre el bloque pasó de unos 24 cm en la primera medición de editor a 12,7 y 12,6 cm en Windows a los 0,133 s. En la toma lateral, la puntera queda junto al canto y puede cruzarlo. El contacto es breve y no se certifica la palma fija. Requiere una toma específica y restricciones de mano y pie ligadas a las dimensiones del obstáculo.
+- Las 21 secuencias reutilizan la base de movimiento anterior. BS_Paso interpola reposo y cuatro ritmos. Hay cuatro montajes, giros y pasos en primera persona. Las fases de arranque y frenada se interpolan y no tienen mocap propio. La lógica de estados sigue en C++ y se evalúan las pistas de montaje directamente. No se construyó un grafo de estados visual ni un Control Rig.
+
+## Resultados en Windows
+
+Se superaron 49 comprobaciones en cada uno de tres registros finales, el editor con gráficos, Windows con capturas y Windows sin capturas. El [comparador](../Screenshots/Comparar.html) reúne diez pares de imágenes. Se seleccionaron 37 capturas reales de 1920 × 1080. Durante la escritura de PNG los 68 intervalos promediaron 41,20 FPS frente a 51,39 en la pasada de 0.3 con capturas. Consultar [FPS04.csv](FPS04.csv). La caída al capturar requiere perfilar la lectura y escritura de imágenes por separado.
+
+Compilación LifeSimulatorEditor Win64 Development, empaquetado BuildCookRun y circuito -game -LifeTest con GPU. Los registros principales son Saved/build04.log, Saved/graphics04.log, Saved/pack04.log, Saved/Windows04.log, Saved/Circuito04.log y Saved/Film04.log. El primer empaquetado falló por una consulta de Blend Space exclusiva del editor. GetBlendSamples().Num() solucionó el problema. Persisten avisos de versión de MSVC y uso obsoleto en Character.h del motor.
+
+Las tres primeras ejecuciones empaquetadas se solaparon y compartieron Prueba04. La relectura falló en la pasada con capturas. Se descartaron sus mediciones y se repitieron las pruebas de rendimiento y de capturas por separado. El vídeo procede de la pasada con tiempo fijo de 1/24 s. Se verificaron la decodificación y fotogramas de los distintos ejercicios. Contiene 420 fotogramas a 1280 × 720 con cortes, sin audio, durante 17,5 s. No representa el rendimiento en tiempo real.
+
+Direct3D 11, RTX 5050 Laptop, calidad 2, límite de 60, renderizado fuera de pantalla a 1920 × 1080, sin sonido. [Mediciones por segundo](Circuito04.csv) y [tiempos entre ticks](Tiempos04.txt). Se midió tiempo de reloj entre actualizaciones, sin aislar el tiempo de GPU ni el de presentación del monitor.
+
+| Medida sin capturas | 0.3 | 0.4 |
+| --- | ---: | ---: |
+| Media de los primeros 52 intervalos, FPS | 60,02 | 60,01 |
+| Media de intervalos de todo el circuito, FPS | 60,02 | 60,01 |
+| Intervalo de un segundo más lento, FPS | 59,97 | 59,91 |
+| Media global por tiempo transcurrido, FPS | sin dato | 59,99 |
+| Mínimo instantáneo, FPS | sin dato | 55,63 |
+| Mediana / P95 / P99 de tiempo, ms | sin dato | 16,667 / 17,047 / 17,307 |
+| Peor intervalo entre fotogramas, ms | sin dato | 17,976 |
+| RAM física del proceso media / pico, MiB | sin dato | 519,98 / 535,6 |
+
+Se midieron 4.072 intervalos entre fotogramas en 68 segundos en la 0.4. No hay base para atribuir importancia a una centésima de FPS entre versiones. El límite de 60 y el escenario técnico impiden extrapolar el coste de escenas futuras. No se midió VRAM.
+
+## Diagnóstico del editor
+
+El editor 0.4 abrió Entry en 11,16 segundos y registró 14 mensajes (Saved/Editor04.log). Dos arranques de control con NullRHI reprodujeron 14 mensajes Condition failed en español y cero en inglés (Saved/Spanish04.log y Saved/English04.log). La plantilla vacía también los reproducía. Engine/Source/Runtime/Core/Tests/Experimental/UnifiedError/UnifiedErrorTests.cpp contiene comparaciones contra textos literales en inglés, mientras el registro español muestra traducciones. Esto apunta a pruebas sensibles a localización. No se identificó individualmente cada aserción ni se cambió el idioma del juego. Windows rechazó algunas compilaciones intermedias con 4551 y eventos 3033 y 3077. Se verificó la carga de la compilación final sin modificar políticas, instalar certificados ni cambiar el motor.
+
+---
+
 # Life Simulator 0.3 · 16 de diciembre de 2026
 
 [Ejecutable Windows](../Builds/0.3/Windows/LifeSimulator.exe) · [Capturas](../Screenshots/0.3) · [Recursos](Assets.md)

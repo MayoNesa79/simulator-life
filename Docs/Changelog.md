@@ -17,3 +17,10 @@
 - Se refinó la geometría de mejillas, mentón y orejas. Se añadieron materiales para piel e iris, ojos articulados, dedos, media melena y movimiento secundario en tres tramos.
 - Se incorporaron ABP_Eva, un segundo nivel de detalle y siete secuencias para paso lento, trote, caída, aterrizaje, asiento, rodillas y obstáculos. Se ajustaron las manos al arrastrarse, la fijación de pies y la mezcla entre movimientos.
 - Se amplió el circuito a 52 segundos y 30 comprobaciones. Se añadió la validación del esqueleto en Tools/check_rig.py. El mapa sigue siendo el laboratorio.
+
+## 0.4 · 16 de diciembre de 2026
+- Punto de partida life-0.3 sobre 117d16b. Se preservan los ejecutables anteriores, Perfil y los controles. El circuito independiente usa Prueba04.
+- Se amplió Eva a 64 huesos con materiales translúcidos para cejas y pestañas, nuevos pesos de expresión, mechones laterales y tres niveles de detalle. Se corrigieron la escasa visibilidad de cejas, la curva de las puntas y la penetración de la melena en carrera observadas en las primeras pruebas.
+- BS_Paso mezcla cinco secuencias. Se añadieron pasos laterales, retroceso y giros, cuatro montajes y consultas del antepié. Se limitó la entrada en posición tumbada junto a la silla y se revisaron el apoyo de manos y la altura del salto ante obstáculos.
+- Se amplió el circuito a 68 intervalos con acciones de primera persona, giros, encuadres adicionales, lecturas de memoria, distancia al suelo y tiempo entre fotogramas. Se añadió el visor Comparar.html.
+- Se investigó el error 4551 sin cambiar Windows. El primer empaquetado usaba una función de Blend Space exclusiva del editor. Se reemplazó por GetBlendSamples().Num() para Win64.
