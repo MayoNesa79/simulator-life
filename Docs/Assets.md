@@ -1,0 +1,6 @@
+# Recursos
+El personaje provisional usa [Michelle](https://github.com/mrdoob/three.js/blob/dev/examples/models/gltf/Michelle.glb) y movimientos de [Xbot](https://github.com/mrdoob/three.js/blob/dev/examples/models/gltf/Xbot.glb) del repositorio Three.js. Esqueleto Mixamo. [Adobe](https://helpx.adobe.com/be_en/creative-cloud/faq/mixamo-faq.html) permite integrar personajes y animaciones Mixamo en videojuegos. La licencia MIT del código de Three.js no certifica por sí misma cada recurso externo. Mantener el repositorio privado y verificar la procedencia específica antes de publicar o distribuir los archivos editables. Soldier se descargó para evaluación y no se usa en el juego.
+ 
+Tools/motion.cjs procesa Saved/Sources/{Michelle,Xbot}.glb con Node y genera Saved/Ana.glb. Tools/import.py usa Interchange del editor y crea los recursos de Content/Ana. Conservar las versiones importadas en LFS. No se necesita Node para jugar. La conversión adapta rotaciones a la base de cada hueso y conserva longitudes. Las poses especiales son aproximaciones derivadas de estos movimientos.
+ 
+Geometría y materiales básicos de Epic incluidos en UE 5.8.4, sujetos a su licencia de motor. Se evaluó [MetaHuman](https://dev.epicgames.com/documentation/metahuman/assembly?application_version=5.8) como alternativa futura de mayor detalle. No se ensambló un personaje MetaHuman.

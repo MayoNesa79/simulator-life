@@ -1,0 +1,2 @@
+# Life Simulator
+Continuar en este proyecto de UE 5.8, Windows, idioma español y juego local. Conservar los controles y las partidas. Revisar Docs antes de modificar el código y actualizar Progress, Changelog y Assets tras cada etapa. No crear escenarios definitivos hasta recibir instrucciones. Mantener los recursos de terceros en privado. Usar Git LFS para uasset y umap. Compilar LifeSimulatorEditor Win64 Development y ejecutar -game -LifeTest antes de entregar cambios. Validar visualmente también, ya que NullRHI no comprueba la imagen.
