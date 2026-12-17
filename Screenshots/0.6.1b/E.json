@@ -1,0 +1,51 @@
+{
+  "triangles": {
+    "E_Cuerpo": 74128,
+    "Iris": 1060,
+    "Cejas": 192,
+    "Pestanas": 368,
+    "Casual": 5488,
+    "Zapatos": 3064,
+    "Base_rizos": 3840,
+    "Rizos_esculpidos": 907200
+  },
+  "bones": 163,
+  "textures": {
+    "afro_diffuse.png": [
+      2048,
+      2048
+    ],
+    "brownlight_eye.png": [
+      1024,
+      1024
+    ],
+    "eyebrow012.png": [
+      512,
+      512
+    ],
+    "eyelashes03.png": [
+      512,
+      512
+    ],
+    "female_casualsuit02_diffuse.png": [
+      2048,
+      2048
+    ],
+    "shoes06_diffuse.png": [
+      1024,
+      1024
+    ],
+    "young_darkskinned_female_diffuse.png": [
+      2048,
+      2048
+    ]
+  },
+  "shape_keys": {
+    "E_Cuerpo": [
+      "Basis",
+      "Parpadeo",
+      "Sonrisa",
+      "Tristeza"
+    ]
+  }
+}

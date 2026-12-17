@@ -15,3 +15,6 @@ Antes de distribuir el juego hay que resolver la procedencia de los movimientos 
 
 ## 0.6.1 · Investigación artística
 Tres candidatas adultas Rocketbox evaluadas en Blender. La elección del propietario precede a la migración de rig, prendas y cámaras de 0.6.2. [Comparación, licencias y plan de integración](Docs/Art061/README.md).
+
+## 0.6.1b · Segunda iteración artística
+Estudios E (MakeHuman CC0 y rizos propios) y F (VRM de pixiv), expresiones en Blender y cuatro vistas estáticas en Unreal. D requiere MetaHuman Creator Core Data. La selección del propietario sigue pendiente. [Comparación, licencias, resultados y plan](Docs/Art061b.md).
