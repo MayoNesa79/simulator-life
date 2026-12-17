@@ -50,3 +50,6 @@ Se descargó [Human Base Meshes 1.4.1](https://download.blender.org/demo/asset-b
 | [VRoid Studio](https://vroid.pixiv.help/hc/en-us/articles/4402614652569-Do-VRoid-Studio-s-sample-models-come-with-conditions-of-use) | Buen control de mechones y ropa, proporciones anime más marcadas. Implicaría convertir VRM, materiales y pesos. | Los términos de los ejemplos varían. No se importó ninguno. |
 
 Se usaron láminas con máscara, pesos e inercia en vez de añadir a esta malla un Groom sin guías ni presupuesto medido. Solo el modelo 0.4 y la propuesta con base de Blender cuentan con comparación visual en el juego. No se atribuyen FPS, calidad o compatibilidad medidas a los demás candidatos.
+
+## 17 de diciembre de 2026 · Conservación
+Se mantienen los recursos importados y las evidencias visuales versionadas en Git LFS. Las fuentes de trabajo en Saved, las compilaciones y los ZIP locales de Screenshots quedan fuera de Git. Esta etapa no añade recursos ni modifica licencias.

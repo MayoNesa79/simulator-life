@@ -1,0 +1,18 @@
+# Registro de cambios
+
+## 17 de diciembre de 2026 · Preparación del repositorio privado
+
+- Se ampliaron las exclusiones de Git para herramientas, partidas, copias locales y credenciales.
+- Se documentaron la compilación desde un clon, las pruebas, el flujo de trabajo, el estado y la planificación. Se conservaron las etiquetas anteriores y el código del juego.
+
+## 16 de diciembre de 2026 · Versiones jugables
+
+| Etiqueta | Commit | Cambios principales |
+| --- | --- | --- |
+| life-0.5 | 297a633 | Cuerpo y rostro nuevos, maquillaje, cámara y vestuario adaptado |
+| life-0.4 | 212e44f | Locomoción, expresión y cabello |
+| life-0.3 | 117d16b | Rasgos faciales, pelo articulado y transiciones |
+| life-0.2 | 40012c5 | Protagonista de MakeHuman, vestuario y ajuste de piernas |
+| life-0.1 | 6017399 | Prototipo C++ y laboratorio jugable |
+
+El [historial técnico](Docs/Changelog.md) conserva los detalles de cada etapa.

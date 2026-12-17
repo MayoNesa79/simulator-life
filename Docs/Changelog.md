@@ -32,3 +32,6 @@
 - Se añadió C manteniendo Ctrl izquierdo. La rueda ajusta el brazo de cámara y permite inspeccionar el rostro en el vestuario. La cámara de primera persona se elevó según la nueva estatura. Se ajustó la altura de manos y pies en arrastre.
 - Tras la primera inspección se corrigieron zonas de cuero cabelludo visibles con coleta, mechones posteriores flotantes, dedos estirados y aberturas de muñeca. Se añadió la verificación de las dos texturas de maquillaje en la instancia del material y de la distancia real del brazo de cámara.
 - Validación de Windows y editor con 53 comprobaciones, 40 capturas, comparador, vídeo y medición de 71 segundos. Resultados en Progress.md.
+
+## 17 de diciembre de 2026 · Mantenimiento
+Se revisaron las exclusiones de Git y se añadieron instrucciones para clonar, validar y mantener el repositorio privado. Sin cambios de jugabilidad.

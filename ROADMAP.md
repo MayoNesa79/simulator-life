@@ -1,0 +1,14 @@
+# Hoja de ruta de Life Simulator
+
+La [planificación de diseño](Docs/Design/Roadmap.md) es provisional. Los [criterios de aceptación](Docs/Design/AcceptanceCriteria.md) distinguen la integración técnica de la aprobación visual del propietario.
+
+| Etapa | Objetivo | Situación |
+| --- | --- | --- |
+| 0.1 a 0.4 | Laboratorio, personaje, cámaras, movimiento y vestuario | Versiones recuperables mediante etiquetas Git |
+| 0.5 | Integrar la nueva protagonista y presentar comparaciones | Propuesta jugable pendiente de revisión visual |
+| 0.6 | Revisar animaciones, cámaras, físicas y ropa | Prevista. Comprobar posturas y apoyos tras adaptar animaciones |
+| 0.7 | Generalizar las interacciones | Prevista. Probar alineación, cancelación y recuperación del control |
+| 0.8 | Tiempo, calendario, energía y guardado | Prevista. Validar persistencia y costes de acciones |
+| 0.9 en adelante | Escenarios y sistemas de vida | Sujetos al orden y autorizaciones del diseño |
+
+Antes de distribuir el juego hay que resolver la procedencia de los movimientos indicados en [Recursos](Docs/Assets.md). La hoja de ruta no autoriza la construcción de escenarios definitivos.

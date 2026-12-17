@@ -164,3 +164,6 @@ BuildCookRun terminó correctamente. Tools/Verify.ps1 superó las 13 comprobacio
 
 ## 0.5 · evaluación de bases
 Se comprobó life-0.4 en 212e44f y se incorporaron los seis documentos de diseño entregados por el propietario. Se conserva el archivo de capturas 0.4.zip del usuario fuera del índice. Equipo detectado con UE 5.8.4, Windows 11, Ryzen 7 260 con Radeon 780M, 32 GB de RAM y RTX 5050 Laptop con 8151 MiB reportados por nvidia-smi. Al inicio la unidad C tenía unos 30 GiB libres. No se presupone que los 200 GB de presupuesto estén disponibles ahora.
+
+## 17 de diciembre de 2026 · Repositorio privado
+Compilación Win64 Development del editor satisfactoria. El circuito gráfico de 960 × 540 superó las 53 comprobaciones de Tools/Verify.ps1 en Saved/RepoCheck.log. Se revisó Lab19 del vestuario. MSVC 14.51 sigue por encima de la versión preferida del motor. Se conserva el historial de 0.1 a 0.5. Véase [estado](../PROJECT_STATUS.md).
