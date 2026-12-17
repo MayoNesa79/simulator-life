@@ -1,0 +1,95 @@
+{
+  "files": [
+    {
+      "path": "Assets/Avatars/Adults/Female_Adult_01/Export/Female_Adult_01_facial.fbx",
+      "sha": "90c4e00089c5193cb96b9da5db9e043bcae9b019",
+      "size": 2226864
+    },
+    {
+      "path": "Assets/Avatars/Adults/Female_Adult_01/Textures/f001_body_color.tga",
+      "sha": "25852db0db1f44a0de0643ce1e09c88aef587e6f",
+      "size": 12582956
+    },
+    {
+      "path": "Assets/Avatars/Adults/Female_Adult_01/Textures/f001_body_normal.tga",
+      "sha": "345ba24adc6d429a1e0967c0010588b88892be46",
+      "size": 12582956
+    },
+    {
+      "path": "Assets/Avatars/Adults/Female_Adult_01/Textures/f001_head_color.tga",
+      "sha": "0cdc62ab47da3dca01aff0bb179159865a559c63",
+      "size": 12582956
+    },
+    {
+      "path": "Assets/Avatars/Adults/Female_Adult_01/Textures/f001_head_normal.tga",
+      "sha": "6de1fb458c746154713e8c34039add24f4ba9f6d",
+      "size": 12582956
+    },
+    {
+      "path": "Assets/Avatars/Adults/Female_Adult_01/Textures/f001_opacity_color.tga",
+      "sha": "de21a9e69c88e539da6a5050eaceadd026e99b62",
+      "size": 16777260
+    },
+    {
+      "path": "Assets/Avatars/Adults/Female_Adult_04/Export/Female_Adult_04_facial.fbx",
+      "sha": "62b371167090f21a66da305697d15364e125713d",
+      "size": 2349152
+    },
+    {
+      "path": "Assets/Avatars/Adults/Female_Adult_04/Textures/f004_body_color.tga",
+      "sha": "d087c788a3d06ddff161f7d726e5964d10ab5679",
+      "size": 12582956
+    },
+    {
+      "path": "Assets/Avatars/Adults/Female_Adult_04/Textures/f004_body_normal.tga",
+      "sha": "f4a57692ebc603687d65eda16a8286c03e745963",
+      "size": 12582956
+    },
+    {
+      "path": "Assets/Avatars/Adults/Female_Adult_04/Textures/f004_head_color.tga",
+      "sha": "8431d9774e3d416447096367fecf4a0f75bc7ea5",
+      "size": 12582956
+    },
+    {
+      "path": "Assets/Avatars/Adults/Female_Adult_04/Textures/f004_head_normal.tga",
+      "sha": "ab4de4da7bd926286f7088a5e9caeb0a2344a479",
+      "size": 12582956
+    },
+    {
+      "path": "Assets/Avatars/Adults/Female_Adult_04/Textures/f004_opacity_color.tga",
+      "sha": "86f656686004a338b13026515c7395c946170352",
+      "size": 16777260
+    },
+    {
+      "path": "Assets/Avatars/Adults/Female_Adult_08/Export/Female_Adult_08_facial.fbx",
+      "sha": "9805dc900610c15ab963e3c4ad80fd0ab2bba4db",
+      "size": 2147392
+    },
+    {
+      "path": "Assets/Avatars/Adults/Female_Adult_08/Textures/f008_body_color.tga",
+      "sha": "3be6c34c2e052b0da560bfc93e90ca6902c87530",
+      "size": 12582956
+    },
+    {
+      "path": "Assets/Avatars/Adults/Female_Adult_08/Textures/f008_body_normal.tga",
+      "sha": "e0321620159d5bc71e89fbf48553671e4a15a874",
+      "size": 12582956
+    },
+    {
+      "path": "Assets/Avatars/Adults/Female_Adult_08/Textures/f008_head_color.tga",
+      "sha": "3b23b78796a1ae82557128b85e6c6387b5c521a6",
+      "size": 12582956
+    },
+    {
+      "path": "Assets/Avatars/Adults/Female_Adult_08/Textures/f008_head_normal.tga",
+      "sha": "5e7cd7482e572bf8d5015af5db4baa5f55a1fbce",
+      "size": 12582956
+    },
+    {
+      "path": "Assets/Avatars/Adults/Female_Adult_08/Textures/f008_opacity_color.tga",
+      "sha": "bb23136e3a44738487b774cdf798a0d5593a2143",
+      "size": 16777260
+    }
+  ],
+  "commit": "0943055db6ec570bcef9f2c8b41c9e5467c808f9"
+}

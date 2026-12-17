@@ -12,3 +12,6 @@ La [planificación de diseño](Docs/Design/Roadmap.md) es provisional. Los [crit
 | 0.9 en adelante | Escenarios y sistemas de vida | Sujetos al orden y autorizaciones del diseño |
 
 Antes de distribuir el juego hay que resolver la procedencia de los movimientos indicados en [Recursos](Docs/Assets.md). La hoja de ruta no autoriza la construcción de escenarios definitivos.
+
+## 0.6.1 · Investigación artística
+Tres candidatas adultas Rocketbox evaluadas en Blender. La elección del propietario precede a la migración de rig, prendas y cámaras de 0.6.2. [Comparación, licencias y plan de integración](Docs/Art061/README.md).

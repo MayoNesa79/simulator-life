@@ -167,3 +167,6 @@ Se comprobó life-0.4 en 212e44f y se incorporaron los seis documentos de diseñ
 
 ## 17 de diciembre de 2026 · Repositorio privado
 Compilación Win64 Development del editor satisfactoria. El circuito gráfico de 960 × 540 superó las 53 comprobaciones de Tools/Verify.ps1 en Saved/RepoCheck.log. Se revisó Lab19 del vestuario. MSVC 14.51 sigue por encima de la versión preferida del motor. Se conserva el historial de 0.1 a 0.5. Véase [estado](../PROJECT_STATUS.md).
+
+## 0.6.1 · Investigación artística
+Tres candidatas adultas Rocketbox evaluadas en Blender. La elección del propietario precede a la migración de rig, prendas y cámaras de 0.6.2. [Comparación, licencias y plan de integración](Art061/README.md).

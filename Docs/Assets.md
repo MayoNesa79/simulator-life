@@ -53,3 +53,6 @@ Se usaron láminas con máscara, pesos e inercia en vez de añadir a esta malla 
 
 ## 17 de diciembre de 2026 · Conservación
 Se mantienen los recursos importados y las evidencias visuales versionadas en Git LFS. Las fuentes de trabajo en Saved, las compilaciones y los ZIP locales de Screenshots quedan fuera de Git. Esta etapa no añade recursos ni modifica licencias.
+
+## 0.6.1 · Investigación artística
+Tres candidatas adultas Rocketbox evaluadas en Blender. La elección del propietario precede a la migración de rig, prendas y cámaras de 0.6.2. [Comparación, licencias y plan de integración](Art061/README.md).

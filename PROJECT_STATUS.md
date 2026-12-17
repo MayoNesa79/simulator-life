@@ -20,3 +20,6 @@ La [medición anterior del ejecutable](Docs/Progress.md) registró 59,996 FPS de
 - Investigar los 14 mensajes de error Condition failed registrados anteriormente en el arranque del editor en español. El circuito de juego es una prueba separada.
 - Verificar o sustituir los movimientos procedentes de Xbot antes de distribuir. Mantener los recursos privados. Consultar [licencias](Docs/Assets.md).
 - El desarrollo de escenarios definitivos sigue pendiente de autorización. Los sistemas futuros se detallan en la [hoja de ruta](ROADMAP.md).
+
+## 0.6.1 · Investigación artística
+Tres candidatas adultas Rocketbox evaluadas en Blender. La elección del propietario precede a la migración de rig, prendas y cámaras de 0.6.2. [Comparación, licencias y plan de integración](Docs/Art061/README.md).

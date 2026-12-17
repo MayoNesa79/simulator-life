@@ -35,3 +35,6 @@
 
 ## 17 de diciembre de 2026 · Mantenimiento
 Se revisaron las exclusiones de Git y se añadieron instrucciones para clonar, validar y mantener el repositorio privado. Sin cambios de jugabilidad.
+
+## 0.6.1 · Investigación artística
+Tres candidatas adultas Rocketbox evaluadas en Blender. La elección del propietario precede a la migración de rig, prendas y cámaras de 0.6.2. [Comparación, licencias y plan de integración](Art061/README.md).

@@ -66,3 +66,6 @@ Revisa también las imágenes recientes en Saved/Screenshots/WindowsEditor.
 Se conservan los campos de Perfil.sav. Las pruebas usan otra ranura. No se copian ni reemplazan automáticamente los perfiles entre carpetas de versiones.
 
 La 0.4 se conserva en Builds/0.4/Windows/LifeSimulator.exe y life-0.4. La 0.3 se conserva en Builds/0.3/Windows/LifeSimulator.exe y en la etiqueta life-0.3. La 0.2 sigue en Builds/0.2/Windows/LifeSimulator.exe y en la etiqueta local life-0.2. La 0.1 permanece en Builds/Windows/LifeSimulator.exe y en la etiqueta local life-0.1 de Git. No hay que restaurar el código para jugar a 0.1.
+
+## 0.6.1 · Investigación artística
+Tres candidatas adultas Rocketbox evaluadas en Blender. La elección del propietario precede a la migración de rig, prendas y cámaras de 0.6.2. [Comparación, licencias y plan de integración](Docs/Art061/README.md).

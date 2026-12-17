@@ -1,0 +1,54 @@
+{
+  "source": "Female_Adult_01",
+  "bones": 80,
+  "triangles": 8732,
+  "open_edges": 672,
+  "edges_more_than_two_faces": 0,
+  "materials": [
+    "f001_body",
+    "f001_head",
+    "f001_opacity"
+  ],
+  "textures": {
+    "f001_body_color.tga": [
+      2048,
+      2048
+    ],
+    "f001_body_normal.tga": [
+      2048,
+      2048
+    ],
+    "f001_head_color.tga": [
+      2048,
+      2048
+    ],
+    "f001_head_normal.tga": [
+      2048,
+      2048
+    ],
+    "f001_opacity_color.tga": [
+      2048,
+      2048
+    ]
+  },
+  "facial_bones": [
+    "Bip01 REye",
+    "Bip01 LEye",
+    "Bip01 MJaw",
+    "Bip01 MBottomLip",
+    "Bip01 LMouthBottom",
+    "Bip01 RMouthBottom",
+    "Bip01 MUpperLip",
+    "Bip01 REyeBlinkBottom",
+    "Bip01 LEyeBlinkBottom",
+    "Bip01 RMouthCorner",
+    "Bip01 LMouthCorner",
+    "Bip01 REyeBlinkTop",
+    "Bip01 LEyeBlinkTop",
+    "Bip01 RInnerEyebrow",
+    "Bip01 LInnerEyebrow",
+    "Bip01 MMiddleEyebrow",
+    "Bip01 ROuterEyebrow",
+    "Bip01 LOuterEyebrow"
+  ]
+}

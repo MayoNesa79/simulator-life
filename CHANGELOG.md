@@ -16,3 +16,6 @@
 | life-0.1 | 6017399 | Prototipo C++ y laboratorio jugable |
 
 El [historial técnico](Docs/Changelog.md) conserva los detalles de cada etapa.
+
+## 0.6.1 · Investigación artística
+Tres candidatas adultas Rocketbox evaluadas en Blender. La elección del propietario precede a la migración de rig, prendas y cámaras de 0.6.2. [Comparación, licencias y plan de integración](Docs/Art061/README.md).
