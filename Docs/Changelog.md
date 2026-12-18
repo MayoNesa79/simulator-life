@@ -45,3 +45,7 @@ Estudios E (MakeHuman CC0 y rizos propios) y F (VRM de pixiv), expresiones en Bl
 ## 0.6.1c · Diseño de protagonista
 
 Se generaron G y H con un único diseño de color, altura y vestuario. Se añadieron las vistas comparables, los gestos de Blender y las mediciones del estudio. [Informe 0.6.1c](Art061c.md).
+
+## 0.6.1d · Preparación de MetaHuman
+
+Se verificaron la versión del motor, los módulos de Creator y el contenido opcional ausente. La validación funcional queda pendiente de instalación desde Epic Games Launcher.

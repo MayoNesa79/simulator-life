@@ -30,3 +30,7 @@ Estudios E (MakeHuman CC0 y rizos propios) y F (VRM de pixiv), expresiones en Bl
 ## 0.6.1c · Diseño de protagonista
 
 G y H están en evaluación visual. La estatura medida es de 165 cm en ambas mallas base. Se grabó un gesto de dos segundos en Blender y en las mallas esqueléticas de Unreal. La galería incluye encuadres a la altura de los ojos y a distancia de tercera persona. Eva05 sigue siendo la protagonista jugable. LifeSimulatorEditor compiló y el registro aislado Saved/Art061c/Regression.log superó 53 comprobaciones. [Resultados, limitaciones y capturas](Docs/Art061c.md).
+
+## 0.6.1d · Preparación de MetaHuman
+
+La dirección elegida para la protagonista definitiva es MetaHuman. El primer bloqueo confirmado es la instalación de Core Data en UE 5.8.4. Quedan pendientes una prueba funcional del editor, la compatibilidad jugable y los tiempos de fotograma con un MetaHuman en el juego real. Esta etapa documental no ejecutó compilación ni regresiones nuevas. [Diagnóstico](Docs/Progress.md).

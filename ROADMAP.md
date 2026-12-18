@@ -22,3 +22,7 @@ Estudios E (MakeHuman CC0 y rizos propios) y F (VRM de pixiv), expresiones en Bl
 ## 0.6.1c · Diseño de protagonista
 
 El propietario decidirá si aprueba G o H o solicita ajustes a partir de las vistas equivalentes. Tras la selección queda por validar la deformación del modelo elegido en locomoción, el vestuario por piezas, la cámara en movimiento y los tiempos de fotograma del juego empaquetado. [Estudio de selección](Docs/Art061c.md).
+
+## 0.6.1d · Preparación de MetaHuman
+
+Priorizar MetaHuman. Tras instalar Core Data, validar Creator en un estudio aislado, estudiar los límites del cuerpo paramétrico y el ajuste en Blender, probar vestuario, animación, físicas y cámaras, y medir el juego empaquetado. La aprobación visual precede a la sustitución de Eva05.

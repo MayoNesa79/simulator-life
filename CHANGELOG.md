@@ -26,3 +26,7 @@ Estudios E (MakeHuman CC0 y rizos propios) y F (VRM de pixiv), expresiones en Bl
 ## 0.6.1c · Diseño de protagonista
 
 Se añadieron dos propuestas rubias de 165 cm con estilización diferenciada, pruebas de expresión, gesto y niveles de detalle estáticos. Se documentaron el estudio de Unreal y las 53 comprobaciones de regresión del personaje activo. [Galería e informe](Docs/Art061c.md).
+
+## 0.6.1d · Preparación de MetaHuman
+
+Se documentó el diagnóstico local de MetaHuman Creator y el bloqueo por Core Data. [Detalle](Docs/Progress.md).

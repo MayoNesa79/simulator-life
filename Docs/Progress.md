@@ -177,3 +177,7 @@ Estudios E (MakeHuman CC0 y rizos propios) y F (VRM de pixiv), expresiones en Bl
 ## 0.6.1c · Diseño de protagonista
 
 Se completó la comparación artística G/H en Blender y Unreal. El circuito gráfico aislado del personaje activo superó las 53 comprobaciones tras compilar LifeSimulatorEditor Win64 Development. La aprobación visual y la prueba jugable de las candidatas siguen pendientes. [Evidencias y límites de las pruebas](Art061c.md).
+
+## 0.6.1d · Preparación de MetaHuman
+
+La instalación registrada por Epic Games Launcher es UE 5.8.4, CL 58902052. El descriptor MetaHumanCharacter.uplugin identifica MetaHuman Creator 1.0.0. Están presentes las siete DLL de sus módulos Win64 y los descriptores de sus veinte dependencias directas. Faltan Content/Optional, Optional/TextureSynthesis y Optional/BodyTextures bajo Engine/Plugins/MetaHuman/MetaHumanCharacter. LifeSimulator.uproject no habilita Creator explícitamente. Se pausa la etapa para instalar MetaHuman Creator Core Data desde las opciones de la instalación existente en el Launcher. Después corresponde validar creación, edición y ensamblaje en el estudio aislado. [Guía de Epic](https://dev.epicgames.com/documentation/en-us/metahuman/getting-started-with-metahuman-creator).
