@@ -1,0 +1,14 @@
+{
+  "asset": "/Game/Validacion/PruebaCreator3.PruebaCreator3",
+  "restricciones": 30,
+  "altura_solicitada_cm": 165,
+  "altura_releida_cm": 165.0,
+  "altura_activa": true,
+  "puntos_faciales": 79,
+  "desplazamiento_facial_cm": 0.003254348488739624,
+  "mallas_previsualizadas": [
+    "Body",
+    "Face"
+  ],
+  "preparado_para_ensamblar": false
+}

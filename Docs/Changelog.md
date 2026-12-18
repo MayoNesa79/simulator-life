@@ -49,3 +49,7 @@ Se generaron G y H con un único diseño de color, altura y vestuario. Se añadi
 ## 0.6.1d · Preparación de MetaHuman
 
 Se verificaron la versión del motor, los módulos de Creator y el contenido opcional ausente. La validación funcional queda pendiente de instalación desde Epic Games Launcher.
+
+## 0.6.1d · Creator instalado
+
+Se comprobó la edición de un activo MetaHuman y se conservó la protagonista activa. [Evidencia](MetaHuman061d.md).

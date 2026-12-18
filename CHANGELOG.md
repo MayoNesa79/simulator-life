@@ -30,3 +30,7 @@ Se añadieron dos propuestas rubias de 165 cm con estilización diferenciada, pr
 ## 0.6.1d · Preparación de MetaHuman
 
 Se documentó el diagnóstico local de MetaHuman Creator y el bloqueo por Core Data. [Detalle](Docs/Progress.md).
+
+## 0.6.1d · Creator instalado
+
+Se verificaron Core Data, la edición facial y corporal y la reapertura en el editor de MetaHuman. Se incorporó un script de comprobación aislado. [Informe](Docs/MetaHuman061d.md).

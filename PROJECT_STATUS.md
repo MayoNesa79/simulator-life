@@ -34,3 +34,7 @@ G y H están en evaluación visual. La estatura medida es de 165 cm en ambas mal
 ## 0.6.1d · Preparación de MetaHuman
 
 La dirección elegida para la protagonista definitiva es MetaHuman. El primer bloqueo confirmado es la instalación de Core Data en UE 5.8.4. Quedan pendientes una prueba funcional del editor, la compatibilidad jugable y los tiempos de fotograma con un MetaHuman en el juego real. Esta etapa documental no ejecutó compilación ni regresiones nuevas. [Diagnóstico](Docs/Progress.md).
+
+## 0.6.1d · Creator instalado
+
+Se resolvió el bloqueo de instalación. Creator permite editar, guardar y reabrir un MetaHuman de prueba. La restricción Height reaparece activa a 165 cm. Eva05 conserva la regresión gráfica de 53 comprobaciones. El ensamblaje jugable de la nueva protagonista continúa pendiente. [Validación](Docs/MetaHuman061d.md).

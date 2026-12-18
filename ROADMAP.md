@@ -26,3 +26,7 @@ El propietario decidirá si aprueba G o H o solicita ajustes a partir de las vis
 ## 0.6.1d · Preparación de MetaHuman
 
 Priorizar MetaHuman. Tras instalar Core Data, validar Creator en un estudio aislado, estudiar los límites del cuerpo paramétrico y el ajuste en Blender, probar vestuario, animación, físicas y cámaras, y medir el juego empaquetado. La aprobación visual precede a la sustitución de Eva05.
+
+## 0.6.1d · Creator instalado
+
+Con la edición local verificada, el próximo hito artístico es ajustar el cuerpo y rostro MetaHuman a la dirección aprobada y validar su aspecto antes de conectar el juego. El rig facial, las texturas de ensamblaje, los correctivos, las cámaras y el rendimiento del modelo en movimiento requieren pruebas posteriores.

@@ -76,3 +76,7 @@ Estudios E (MakeHuman CC0 y rizos propios) y F (VRM de pixiv), expresiones en Bl
 ## 0.6.1c · Diseño de protagonista
 
 Las propuestas G y H se pueden comparar en Blender y en Unreal. Las escenas de autoría se reconstruyen por separado del juego. [Galería y reproducción local](Docs/Art061c.md).
+
+## 0.6.1d · Creator instalado
+
+MetaHuman Creator se valida en un proyecto aislado con Core Data. [Prueba reproducible](Docs/MetaHuman061d.md).

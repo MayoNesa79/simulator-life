@@ -67,3 +67,7 @@ G y H utilizan la base y el rig MakeHuman CC0, el objetivo caucasian-female-youn
 ## 0.6.1d · Preparación de MetaHuman
 
 Inventario de instalación únicamente. La etapa está pendiente de MetaHuman Creator Core Data. Eva05 continúa activa y esta revisión incorpora cero recursos nuevos.
+
+## 0.6.1d · Creator instalado
+
+El estudio aislado utiliza los recursos locales de Epic WI_DefaultGarment y WI_Hair_M_BobStraight. Las fuentes de Epic, el proyecto de prueba y sus activos permanecen en la instalación y Saved/Art061d. La selección de ranuras es una prueba técnica. [Condiciones de MetaHuman](https://www.metahuman.com/license).

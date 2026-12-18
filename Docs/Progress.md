@@ -181,3 +181,7 @@ Se completó la comparación artística G/H en Blender y Unreal. El circuito gr�
 ## 0.6.1d · Preparación de MetaHuman
 
 La instalación registrada por Epic Games Launcher es UE 5.8.4, CL 58902052. El descriptor MetaHumanCharacter.uplugin identifica MetaHuman Creator 1.0.0. Están presentes las siete DLL de sus módulos Win64 y los descriptores de sus veinte dependencias directas. Faltan Content/Optional, Optional/TextureSynthesis y Optional/BodyTextures bajo Engine/Plugins/MetaHuman/MetaHumanCharacter. LifeSimulator.uproject no habilita Creator explícitamente. Se pausa la etapa para instalar MetaHuman Creator Core Data desde las opciones de la instalación existente en el Launcher. Después corresponde validar creación, edición y ensamblaje en el estudio aislado. [Guía de Epic](https://dev.epicgames.com/documentation/en-us/metahuman/getting-started-with-metahuman-creator).
+
+## 0.6.1d · Creator instalado
+
+Core Data instalado y verificado. Se creó y reabrió un activo de diagnóstico. Creator expuso 30 restricciones corporales y 79 puntos de edición facial. LifeSimulatorEditor Win64 Development compiló y Tools/Verify.ps1 aprobó el registro nuevo Saved/Art061d/Regression.log con 53 comprobaciones. [Resultados](MetaHuman061d.md).
