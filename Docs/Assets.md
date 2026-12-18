@@ -59,3 +59,7 @@ Tres candidatas adultas Rocketbox evaluadas en Blender. La elección del propiet
 
 ## 0.6.1b · Segunda iteración artística
 Estudios E (MakeHuman CC0 y rizos propios) y F (VRM de pixiv), expresiones en Blender y cuatro vistas estáticas en Unreal. D requiere MetaHuman Creator Core Data. La selección del propietario sigue pendiente. [Comparación, licencias, resultados y plan](Art061b.md).
+
+## 0.6.1c · Diseño de protagonista
+
+G y H utilizan la base y el rig MakeHuman CC0, el objetivo caucasian-female-young, young_caucasian_female2, ojos high-poly con bluegreen_eye, eyebrow012, eyelashes03, bob02, female_casualsuit01 y shoes01. Se adaptaron la forma, la paleta del cabello y las expresiones. El material editable y las exportaciones quedan en Saved/Art061c. [Procedencia y reproducción](Art061c.md).

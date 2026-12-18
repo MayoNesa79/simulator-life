@@ -1,0 +1,74 @@
+{
+  "triangles": {
+    "Cuerpo": 67392,
+    "Iris": 1060,
+    "Cejas": 192,
+    "Pestanas": 368,
+    "Pelo": 2248,
+    "Casual": 4236,
+    "Zapatos": 3320
+  },
+  "bones": 163,
+  "textures": {
+    "bluegreen_eye.png": [
+      1024,
+      1024
+    ],
+    "bob02_diffuse.png": [
+      2048,
+      2048
+    ],
+    "eyebrow012.png": [
+      512,
+      512
+    ],
+    "eyelashes03.png": [
+      512,
+      512
+    ],
+    "female_casualsuit01_diffuse.png": [
+      2048,
+      2048
+    ],
+    "shoes01_diffuse.png": [
+      1024,
+      1024
+    ],
+    "young_lightskinned_female_diffuse2.png": [
+      2048,
+      2048
+    ]
+  },
+  "shape_keys": {
+    "Cuerpo": [
+      "Basis",
+      "Parpadeo",
+      "Sonrisa",
+      "Tristeza"
+    ],
+    "Cejas": [
+      "Basis",
+      "Parpadeo",
+      "Tristeza"
+    ],
+    "Pestanas": [
+      "Basis",
+      "Parpadeo",
+      "Tristeza"
+    ],
+    "Pelo": [
+      "Basis",
+      "Balanceo"
+    ]
+  },
+  "estatura_base_cm": 164.9999976158142,
+  "centro_cara_cm": [
+    0.0,
+    -11.458076477050781,
+    151.50904846191406
+  ],
+  "triangulos_lod_estatico": {
+    "1": 41758,
+    "2": 20144
+  }
+}

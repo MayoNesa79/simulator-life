@@ -26,3 +26,7 @@ Tres candidatas adultas Rocketbox evaluadas en Blender. La elección del propiet
 
 ## 0.6.1b · Segunda iteración artística
 Estudios E (MakeHuman CC0 y rizos propios) y F (VRM de pixiv), expresiones en Blender y cuatro vistas estáticas en Unreal. D requiere MetaHuman Creator Core Data. La selección del propietario sigue pendiente. [Comparación, licencias, resultados y plan](Docs/Art061b.md).
+
+## 0.6.1c · Diseño de protagonista
+
+G y H están en evaluación visual. La estatura medida es de 165 cm en ambas mallas base. Se grabó un gesto de dos segundos en Blender y en las mallas esqueléticas de Unreal. La galería incluye encuadres a la altura de los ojos y a distancia de tercera persona. Eva05 sigue siendo la protagonista jugable. LifeSimulatorEditor compiló y el registro aislado Saved/Art061c/Regression.log superó 53 comprobaciones. [Resultados, limitaciones y capturas](Docs/Art061c.md).

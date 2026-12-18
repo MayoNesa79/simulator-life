@@ -1,0 +1,162 @@
+[
+  {
+    "vista": "GRostro",
+    "muestras": 107,
+    "fps": 60.00044860148492,
+    "minFPS": 56.88314495531829,
+    "p95ms": 17.447,
+    "bajo45": 0
+  },
+  {
+    "vista": "HRostro",
+    "muestras": 107,
+    "fps": 59.98155931425045,
+    "minFPS": 47.307493980121386,
+    "p95ms": 17.5435,
+    "bajo45": 0
+  },
+  {
+    "vista": "GTresCuartos",
+    "muestras": 107,
+    "fps": 59.674885645908965,
+    "minFPS": 39.55977878171706,
+    "p95ms": 17.7384,
+    "bajo45": 1
+  },
+  {
+    "vista": "HTresCuartos",
+    "muestras": 107,
+    "fps": 59.99460833501168,
+    "minFPS": 56.700592521191844,
+    "p95ms": 17.4388,
+    "bajo45": 0
+  },
+  {
+    "vista": "GPerfil",
+    "muestras": 107,
+    "fps": 60.01073238668179,
+    "minFPS": 56.385360105102315,
+    "p95ms": 17.6306,
+    "bajo45": 0
+  },
+  {
+    "vista": "HPerfil",
+    "muestras": 107,
+    "fps": 59.97137963990719,
+    "minFPS": 56.661397156731084,
+    "p95ms": 17.3598,
+    "bajo45": 0
+  },
+  {
+    "vista": "GDetalle",
+    "muestras": 107,
+    "fps": 59.999321502999855,
+    "minFPS": 55.652328771697455,
+    "p95ms": 17.1212,
+    "bajo45": 0
+  },
+  {
+    "vista": "HDetalle",
+    "muestras": 107,
+    "fps": 59.99348145593076,
+    "minFPS": 56.36629070350767,
+    "p95ms": 17.4629,
+    "bajo45": 0
+  },
+  {
+    "vista": "GSonrisa",
+    "muestras": 107,
+    "fps": 59.98133739547129,
+    "minFPS": 57.00604264051989,
+    "p95ms": 17.4596,
+    "bajo45": 0
+  },
+  {
+    "vista": "HSonrisa",
+    "muestras": 107,
+    "fps": 60.029067533149785,
+    "minFPS": 55.31004043163956,
+    "p95ms": 17.6491,
+    "bajo45": 0
+  },
+  {
+    "vista": "GFrente",
+    "muestras": 107,
+    "fps": 60.00237654272699,
+    "minFPS": 55.174849096787725,
+    "p95ms": 17.4998,
+    "bajo45": 0
+  },
+  {
+    "vista": "HFrente",
+    "muestras": 107,
+    "fps": 60.00288798946865,
+    "minFPS": 56.082418722554664,
+    "p95ms": 17.629,
+    "bajo45": 0
+  },
+  {
+    "vista": "GLateral",
+    "muestras": 107,
+    "fps": 59.99937533360634,
+    "minFPS": 55.42622769094335,
+    "p95ms": 17.5479,
+    "bajo45": 0
+  },
+  {
+    "vista": "HLateral",
+    "muestras": 107,
+    "fps": 59.97718512720516,
+    "minFPS": 56.140981232069976,
+    "p95ms": 17.6046,
+    "bajo45": 0
+  },
+  {
+    "vista": "GEspalda",
+    "muestras": 107,
+    "fps": 60.03045507685414,
+    "minFPS": 56.449018069330684,
+    "p95ms": 17.5107,
+    "bajo45": 0
+  },
+  {
+    "vista": "HEspalda",
+    "muestras": 107,
+    "fps": 59.99361600643129,
+    "minFPS": 56.81366254956991,
+    "p95ms": 17.4011,
+    "bajo45": 0
+  },
+  {
+    "vista": "GTercera",
+    "muestras": 107,
+    "fps": 59.99810361134193,
+    "minFPS": 56.233797637055815,
+    "p95ms": 17.5865,
+    "bajo45": 0
+  },
+  {
+    "vista": "HTercera",
+    "muestras": 107,
+    "fps": 60.01301104514229,
+    "minFPS": 57.091311844163556,
+    "p95ms": 17.198,
+    "bajo45": 0
+  },
+  {
+    "vista": "GPrimera",
+    "muestras": 107,
+    "fps": 60.00029046869591,
+    "minFPS": 55.60498220640569,
+    "p95ms": 17.6194,
+    "bajo45": 0
+  },
+  {
+    "vista": "HPrimera",
+    "muestras": 107,
+    "fps": 60.002225129245936,
+    "minFPS": 56.921351768261786,
+    "p95ms": 17.4341,
+    "bajo45": 0
+  }
+]

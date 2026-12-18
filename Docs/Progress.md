@@ -173,3 +173,7 @@ Tres candidatas adultas Rocketbox evaluadas en Blender. La elección del propiet
 
 ## 0.6.1b · Segunda iteración artística
 Estudios E (MakeHuman CC0 y rizos propios) y F (VRM de pixiv), expresiones en Blender y cuatro vistas estáticas en Unreal. D requiere MetaHuman Creator Core Data. La selección del propietario sigue pendiente. [Comparación, licencias, resultados y plan](Art061b.md).
+
+## 0.6.1c · Diseño de protagonista
+
+Se completó la comparación artística G/H en Blender y Unreal. El circuito gráfico aislado del personaje activo superó las 53 comprobaciones tras compilar LifeSimulatorEditor Win64 Development. La aprobación visual y la prueba jugable de las candidatas siguen pendientes. [Evidencias y límites de las pruebas](Art061c.md).
